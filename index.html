@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>萬用手冊</title>
+<style>
+:root{--bg:#f6f4ef;--pn:#ffffff;--tx:#23262b;--mu:#6b7280;--ac:#2f6f5e;--ln:#d9d6cc;--hl:#e7f0ec;--tb:#2f6f5e;--tt:#fff;--fs:16px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:var(--fs)/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+#top{display:flex;gap:5px;align-items:center;padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top,0px));background:var(--tb);color:var(--tt);flex-wrap:wrap;font-size:14px}
+#top h1{font-size:16px;margin:0 auto 0 28px;white-space:nowrap}
+#top button,#top select{background:rgba(255,255,255,.18);color:var(--tt);border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:14px}
+#top button:disabled{opacity:.4;cursor:not-allowed}
+#top select option{color:#222}
+#fs-wrap{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.14);padding:2px 7px;border-radius:6px;font-size:12px}
+#fs-wrap input[type=range]{width:68px;cursor:pointer;accent-color:#fff}
+#wrap{flex:1;display:flex;min-height:0;position:relative}
+#left{width:295px;max-width:85vw;background:var(--pn);border-right:1px solid var(--ln);display:flex;flex-direction:column;transition:margin-left .25s;z-index:5;font-size:14px}
+#left.hide{margin-left:-297px}
+#search-box{display:flex;gap:4px;padding:6px 6px 2px}
+#search-in{flex:1;min-width:0;padding:4px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);font-size:13px}
+#search-clr{background:var(--hl);border:1px solid var(--ln);border-radius:6px;padding:0 7px;cursor:pointer;font-size:12px}
+#tag-bar{display:flex;gap:4px;flex-wrap:wrap;padding:4px 6px;border-bottom:1px solid var(--ln);max-height:76px;overflow:auto}
+.tag-chip{background:var(--bg);border:1px solid var(--ln);color:var(--mu);border-radius:12px;padding:1px 7px;font-size:12px;cursor:pointer;white-space:nowrap}
+.tag-chip:hover{border-color:var(--ac);color:var(--ac)}
+.tag-chip.on{background:var(--ac);color:var(--tt);border-color:var(--ac)}
+#tools{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+#tools button,.bar button{background:var(--hl);border:1px solid var(--ln);border-radius:6px;padding:2px 7px;cursor:pointer;font-size:13px}
+#tools button:hover,.bar button:hover{filter:brightness(.95)}
+.bar button:disabled{opacity:.4;cursor:not-allowed}
+#tree{flex:1;overflow:auto;padding:6px 4px 16px}
+.n{display:flex;align-items:center;gap:4px;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:15px;white-space:nowrap;user-select:none;border:2px solid transparent}
+.n:hover{background:var(--hl)}
+.n.sel{background:var(--ac);color:var(--tt)}
+.n.drag-over-top{border-top-color:var(--ac)}
+.n.drag-over-bottom{border-bottom-color:var(--ac)}
+.n.drag-over-in{background:var(--hl);border:2px dashed var(--ac)}
+.n .nm{overflow:hidden;text-overflow:ellipsis;flex:1}
+.n mark{background:#ffe58f;color:#222;padding:0 2px;border-radius:2px}
+.kids{margin-left:14px;border-left:1px dashed var(--ln)}
+.drop-root{padding:6px;margin:4px 6px;border:1px dashed var(--ln);border-radius:6px;text-align:center;font-size:12px;color:var(--mu)}
+.drop-root.drag-over-in{border-color:var(--ac);background:var(--hl);color:var(--ac)}
+#trash-bar{border-top:1px solid var(--ln);padding:6px;background:var(--bg)}
+#trash-btn{width:100%;background:var(--hl);border:1px solid var(--ln);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px}
+#trash-btn.sel{background:var(--ac);color:var(--tt)}
+#edge{position:fixed;left:0;top:25%;height:50%;width:22px;border:0;border-radius:0 10px 10px 0;background:transparent;color:var(--ac);opacity:.7;z-index:20;cursor:pointer;padding:0;font-size:14px}
+#main{flex:1;overflow:auto;padding:14px 18px 60px;min-width:0}
+#doc{max-width:1200px;margin:0 auto}
+.bar{display:flex;gap:5px;align-items:center;margin:4px 0 8px;flex-wrap:wrap}
+.bar b{margin-right:auto}
+.bar .meta-txt{font-size:12px;color:var(--mu);font-weight:normal}
+.mode-grp{display:inline-flex;border:1px solid var(--ln);border-radius:6px;overflow:hidden}
+.mode-grp button{border:0;border-radius:0;padding:2px 8px;background:var(--bg);color:var(--tx)}
+.mode-grp button.on{background:var(--ac);color:var(--tt)}
+.split-wrap{display:flex;gap:12px;align-items:stretch}
+.split-wrap>*{flex:1;min-width:0}
+@media(max-width:860px){.split-wrap{flex-direction:column}}
+textarea{width:100%;min-height:280px;max-height:72vh;border:1px solid var(--ln);border-radius:8px;padding:10px;background:var(--pn);color:var(--tx);font:calc(var(--fs)*0.9)/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical;overflow:auto}
+.md{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:8px 16px;min-height:60px;overflow-wrap:anywhere;font-size:var(--fs)}
+.split-wrap .md{max-height:72vh;overflow:auto}
+.md h1,.md h2,.md h3,.md h4{margin:.9em 0 .35em;line-height:1.3;color:var(--ac);scroll-margin-top:12px}
+.md h1{font-size:1.6em;border-bottom:1px solid var(--ln);padding-bottom:4px}
+.md h2{font-size:1.35em}
+.md h3{font-size:1.15em}
+.md h4{font-size:1.05em}
+.md code{background:var(--hl);padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:.9em}
+.md pre{background:var(--hl);padding:10px;border-radius:8px;overflow:auto;border:1px solid var(--ln)}
+.md pre code{padding:0;background:transparent}
+.md blockquote{margin:.6em 0;padding:4px 12px;border-left:4px solid var(--ac);color:var(--mu);background:var(--bg);border-radius:0 6px 6px 0}
+.md hr{border:0;border-top:1px solid var(--ln);margin:1em 0}
+.md a{color:var(--ac)}
+.md a.wiki{background:var(--hl);padding:0 4px;border-radius:4px;text-decoration:none;border-bottom:1px dashed var(--ac)}
+.md a.wiki.missing{color:var(--mu);border-bottom-color:var(--mu)}
+.md span.itag{display:inline-block;background:var(--hl);color:var(--ac);padding:0 6px;border-radius:10px;font-size:.85em;cursor:pointer;margin:0 1px}
+.md ul,.md ol{padding-left:1.4em}
+.md img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--ln);margin:.4em 0;display:block}
+.md table{border-collapse:collapse;width:100%;margin:.8em 0;overflow-x:auto;display:block}
+.md th,.md td{border:1px solid var(--ln);padding:6px 10px;text-align:left;min-width:60px}
+.md th{background:var(--hl);color:var(--ac);font-weight:bold}
+.md mark{background:#ffe58f;color:#222;padding:0 3px;border-radius:3px}
+.md mark.kw{background:#ff9f43;color:#111;font-weight:bold}
+.md sup,.md sub{font-size:.75em}
+.toc-box{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:6px 12px;margin:0 0 10px;font-size:13px}
+.toc-box summary{cursor:pointer;font-weight:bold;color:var(--ac);user-select:none}
+.toc-list{margin:6px 0 2px;padding:0;list-style:none}
+.toc-list li{margin:2px 0}
+.toc-list a{color:var(--tx);text-decoration:none;cursor:pointer}
+.toc-list a:hover{color:var(--ac);text-decoration:underline}
+.toc-l2{padding-left:14px}.toc-l3{padding-left:28px}.toc-l4{padding-left:42px}
+.doc-tags{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:12px}
+.doc-tags input{border:1px solid var(--ln);border-radius:10px;padding:1px 8px;background:var(--pn);font-size:12px;min-width:160px}
+.notes{margin-top:18px;padding:10px;border:2px solid var(--ac);border-radius:10px;background:var(--hl)}
+.notes .md{background:transparent;border:0}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
+#modal.on{display:flex}
+#box{background:var(--pn);width:min(840px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:16px;font-size:15px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:6px 16px;border-radius:20px;opacity:0;transition:.25s;z-index:60;pointer-events:none;font-size:14px}
+#toast.on{opacity:.92}
+.empty{color:var(--mu);text-align:center;margin-top:18vh}
+.trash-item{display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--ln);border-radius:8px;margin-bottom:8px;background:var(--bg);flex-wrap:wrap}
+.trash-item .info{flex:1;min-width:140px}
+.trash-item .meta{font-size:12px;color:var(--mu)}
+.md-ref-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:10px 0}
+.md-chip{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;background:var(--bg);cursor:pointer;transition:.15s;position:relative}
+.md-chip:hover{background:var(--hl);border-color:var(--ac)}
+.md-chip .sym{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:var(--pn);border:1px solid var(--ln);padding:3px 6px;border-radius:4px;display:block;white-space:pre-wrap;margin:4px 0;color:var(--ac)}
+.md-chip .lbl{font-weight:bold;font-size:13px;color:var(--tx)}
+.md-chip .desc{font-size:12px;color:var(--mu)}
+.md-chip::after{content:"點我複製";position:absolute;top:6px;right:8px;font-size:11px;color:var(--ac);opacity:.75}
+.quick-md{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;padding:4px 0}
+.quick-md button{background:var(--bg);border:1px solid var(--ln);border-radius:5px;padding:2px 7px;font-size:12px;cursor:pointer;color:var(--tx)}
+.quick-md button:hover{background:var(--hl);border-color:var(--ac)}
+
+@media print{
+ #top,#left,#edge,#toast,#modal,.bar button,.mode-grp,.quick-md,.doc-tags{display:none!important}
+ body{overflow:visible;background:#fff!important;color:#000!important}
+ #wrap,#main{display:block;overflow:visible;padding:0!important;margin:0!important}
+ #doc{max-width:100%}
+ .md,.notes,.toc-box{border-color:#ccc!important;background:#fff!important;color:#000!important;page-break-inside:auto}
+ .split-wrap{display:block}
+ .split-wrap textarea{display:none!important}
+}
+
+#left-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:5px 4px;border-bottom:1px solid var(--ln);background:var(--bg)}
+#left-tabs button{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:4px 2px;cursor:pointer;font-size:12px;color:var(--tx);white-space:nowrap}
+#left-tabs button.on{background:var(--ac);color:var(--tt);border-color:var(--ac);font-weight:bold}
+.panel-view{flex:1;overflow:auto;padding:8px;display:none;flex-direction:column;gap:8px}
+.panel-view.on{display:flex}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cal-hdr b{font-size:14px}
+.cal-hdr button{background:var(--hl);border:1px solid var(--ln);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.cal-dow{color:var(--mu);font-weight:bold;padding:2px 0}
+.cal-day{padding:5px 0;border-radius:6px;cursor:pointer;position:relative;border:1px solid transparent}
+.cal-day:hover{background:var(--hl)}
+.cal-day.other{color:var(--mu);opacity:.5}
+.cal-day.today{border-color:var(--ac);font-weight:bold}
+.cal-day.sel{background:var(--ac);color:var(--tt)}
+.cal-day.has-ev::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ac);position:absolute;bottom:2px;left:50%;transform:translateX(-50%)}
+.cal-day.sel.has-ev::after{background:var(--tt)}
+.ev-list,.todo-list,.diary-list{display:flex;flex-direction:column;gap:5px}
+.ev-item,.todo-item,.diary-item{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;font-size:13px}
+.ev-item{display:flex;align-items:center;gap:6px}
+.todo-item{display:flex;align-items:center;gap:6px}
+.todo-item.done span{text-decoration:line-through;color:var(--mu)}
+.todo-item span{flex:1;overflow-wrap:anywhere}
+.mini-btn{background:transparent;border:0;color:var(--mu);cursor:pointer;padding:0 3px;font-size:12px}
+.mini-btn:hover{color:var(--ac)}
+.row-in{display:flex;gap:4px}
+.row-in input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);font-size:13px}
+.row-in button{background:var(--ac);color:var(--tt);border:0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.diary-item{cursor:pointer}
+.diary-item.sel{border-color:var(--ac);background:var(--hl)}
+.diary-item .d-meta{font-size:11px;color:var(--mu)}
+.diary-item .d-prev{font-size:12px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+.gcal-wrap{display:flex;flex-direction:column;gap:10px}
+.gcal-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.gcal-top b{font-size:1.25em;margin-right:auto}
+.gcal-grid{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--ln);border-left:1px solid var(--ln);background:var(--pn);border-radius:8px;overflow:hidden}
+.gcal-dow{background:var(--hl);color:var(--ac);font-weight:bold;text-align:center;padding:6px 4px;font-size:13px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln)}
+.gcal-cell{min-height:92px;padding:4px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);display:flex;flex-direction:column;gap:3px;cursor:pointer;background:var(--pn)}
+.gcal-cell:hover{background:var(--bg)}
+.gcal-cell.other{opacity:.48;background:var(--bg)}
+.gcal-cell.today .gcal-num{background:var(--ac);color:var(--tt);border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.gcal-cell.sel{outline:2px solid var(--ac);outline-offset:-2px;z-index:1}
+.gcal-num{font-size:12px;color:var(--tx);padding:1px 4px}
+.gcal-ev{font-size:11px;line-height:1.3;padding:2px 5px;border-radius:4px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.gcal-ev:hover{filter:brightness(1.08)}
+.gcal-week{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--ln);border-left:1px solid var(--ln);background:var(--pn);border-radius:8px;overflow:hidden}
+.gcal-week .gcal-cell{min-height:240px}
+.gcal-agenda{display:flex;flex-direction:column;gap:8px}
+.gcal-agenda-day{background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 14px}
+.gcal-agenda-day h4{margin:0 0 6px;color:var(--ac)}
+.ev-form-row{display:flex;gap:8px;align-items:center;margin:8px 0;flex-wrap:wrap}
+.ev-form-row label{font-size:13px;color:var(--mu);min-width:68px}
+.ev-form-row input,.ev-form-row select,.ev-form-row textarea{flex:1;min-width:140px;padding:6px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx)}
+.search-sec{font-size:11px;color:var(--mu);padding:6px 6px 2px;font-weight:bold;border-top:1px dashed var(--ln);margin-top:6px}
+.todo-card{cursor:pointer}
+.todo-card.sel{border-color:var(--ac);background:var(--hl)}
+.todo-card-meta{font-size:11px;color:var(--mu);display:flex;gap:6px;align-items:center}
+@media(max-width:700px){.gcal-cell{min-height:64px}.gcal-ev{font-size:10px}}
+
+
+.badge{display:inline-block;padding:1px 6px;border-radius:10px;font-size:11px;font-weight:bold;white-space:nowrap}
+.prio-high{background:#fde8e8;color:#c81e1e;border:1px solid #f8b4b4}
+.prio-mid{background:#fef3c7;color:#b45309;border:1px solid #fcd34d}
+.prio-low{background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.st-todo{background:#f3f4f6;color:#4b5563;border:1px solid #d1d5db}
+.st-doing{background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd}
+.st-done{background:#dcfce7;color:#15803d;border:1px solid #86efac}
+.filter-row{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.filter-row select{flex:1;min-width:0;padding:3px 4px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);font-size:12px}
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:10px;margin-bottom:10px}
+.contact-field{display:flex;flex-direction:column;gap:2px;font-size:12px}
+.contact-field label{color:var(--mu);font-weight:bold}
+.contact-field input{padding:5px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);font-size:13px}
+
+</style></head><body>
+<div id="top">
+ <h1>📚 萬用手冊</h1>
+ <button id="bUndo" title="上一步 (Ctrl+Z)">↶</button>
+ <button id="bRedo" title="下一步 (Ctrl+Y)">↷</button>
+ <span id="fs-wrap" title="調整字體大小">A<input type="range" id="fs-range" min="12" max="24" step="1" value="16"><span id="fs-val">16</span></span>
+ <button id="bGlobal">記事</button>
+ <button id="bFull" title="隱藏網址列（全螢幕）">［ ］</button>
+ <select id="theme" title="佈景主題"></select>
+ <button id="bSave" title="存檔 JSON（本機／雲端硬碟）">存</button>
+ <button id="bLoad" title="讀檔 JSON（本機／雲端硬碟）">讀</button>
+ <button id="bHelp">說明</button>
+ <input type="file" id="file" accept=".json,application/json" hidden>
+ <input type="file" id="imgFile" accept="image/*" hidden>
+</div>
+<div id="wrap">
+ <aside id="left">
+  <div id="search-box">
+   <input type="search" id="search-in" placeholder="搜尋標題／內文／#標籤…">
+   <button id="search-clr" title="清除搜尋">✕</button>
+  </div>
+  <div id="tag-bar"></div>
+  <div id="left-tabs">
+   <button type="button" data-tab="tree" class="on">目錄</button>
+   <button type="button" data-tab="cal">行事曆</button>
+   <button type="button" data-tab="todo">待辦</button>
+   <button type="button" data-tab="diary">日記</button>
+   <button type="button" data-tab="contact">通訊錄</button>
+  </div>
+  <div id="panel-tree" class="panel-view on" style="padding:0;gap:0">
+   <div id="tools">
+    <button data-a="addF">＋資料夾</button><button data-a="addD">＋文章</button>
+    <button data-a="ren">改名</button><button data-a="move">移動</button><button data-a="del">刪除</button>
+   </div>
+   <div id="tree"></div>
+  </div>
+  <div id="panel-cal" class="panel-view"></div>
+  <div id="panel-todo" class="panel-view"></div>
+  <div id="panel-diary" class="panel-view"></div>
+  <div id="panel-contact" class="panel-view" style="padding:0;gap:0">
+   <div id="c-tools" style="display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--ln);flex-wrap:wrap">
+    <button type="button" data-ca="addF">＋群組</button>
+    <button type="button" data-ca="addC">＋聯絡人</button>
+    <button type="button" data-ca="ren">改名</button>
+    <button type="button" data-ca="del">刪除</button>
+   </div>
+   <div id="c-tree" style="flex:1;overflow:auto;padding:6px 4px 16px"></div>
+  </div>
+  <div id="trash-bar">
+   <button id="trash-btn">🗑 垃圾桶 (<span id="trash-cnt">0</span>)</button>
+  </div>
+ </aside>
+ <button id="edge" title="顯示／隱藏左欄">◀</button>
+ <main id="main"><div id="doc"></div></main>
+</div>
+<div id="modal"><div id="box"></div></div>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const THEMES={
+ "森林":["#f6f4ef","#ffffff","#23262b","#6b7280","#2f6f5e","#d9d6cc","#e7f0ec","#2f6f5e","#fff"],
+ "深夜":["#14161a","#1d2026","#e6e8eb","#8b93a1","#6ab0ff","#2f343d","#232a36","#1d2026","#e6e8eb"],
+ "海洋":["#eef5fa","#ffffff","#17303f","#5a7384","#1c7ab8","#cfe0ec","#e0eef8","#1c7ab8","#fff"],
+ "落日":["#fbf1ea","#fffaf6","#3a2218","#8a6a5a","#c8502a","#ecd5c6","#fae2d4","#c8502a","#fff"],
+ "薰衣草":["#f3f0fa","#ffffff","#2a2540","#76708f","#6c4fc2","#dcd5ee","#ebe5f8","#6c4fc2","#fff"],
+ "櫻花":["#fdf0f3","#ffffff","#41222c","#8f6571","#d1456f","#f0d2da","#fbe3ea","#d1456f","#fff"],
+ "薄荷":["#eefaf5","#ffffff","#17382c","#5b8272","#13a37b","#cbe8dc","#dcf4ea","#13a37b","#fff"],
+ "沙漠":["#f5edd9","#fffaf0","#3b3220","#8a7c5c","#b0791c","#e4d6b5","#f3e6c4","#b0791c","#fff"],
+ "石墨":["#eceff1","#ffffff","#263238","#78909c","#455a64","#cfd8dc","#e0e7ea","#37474f","#fff"],
+ "護眼綠":["#cfe8cf","#e3f3e0","#1f3a1f","#58795a","#3e8a45","#b5d3b5","#d2e8cf","#3e8a45","#fff"],
+ "暗紫":["#1a1424","#241b32","#eee6fa","#9a8bb5","#b388ff","#3a2d52","#2e2342","#241b32","#eee6fa"],
+ "咖啡":["#efe4da","#faf4ee","#3a2a20","#8a7262","#7b4b2a","#dccabb","#eadacc","#7b4b2a","#fff"],
+ "黑客":["#04100a","#08190f","#9dfcb8","#4fa56d","#2cff7a","#14401f","#0c2a17","#08190f","#2cff7a"],
+ "天空":["#eaf6ff","#ffffff","#12344d","#5d85a3","#2b9bf0","#c8e3f6","#dbeefc","#2b9bf0","#fff"],
+ "珊瑚":["#fff1ee","#ffffff","#432420","#946a64","#e5584a","#f4d3ce","#fde3df","#e5584a","#fff"],
+ "高對比":["#ffffff","#ffffff","#000000","#444444","#0000cc","#000000","#ffff99","#000000","#ffff00"]};
+const KEYS=["bg","pn","tx","mu","ac","ln","hl","tb","tt"];
+function applyTheme(n){const t=THEMES[n]||THEMES["森林"];KEYS.forEach((k,i)=>document.documentElement.style.setProperty("--"+k,t[i]));S.theme=n;$("#theme").value=n}
+function applyFontSize(px){
+ const v=Math.max(12,Math.min(24,parseInt(px,10)||16));
+ document.documentElement.style.setProperty("--fs",v+"px");
+ if(S) S.fontSize=v;
+ $("#fs-range").value=v;$("#fs-val").textContent=v;
+}
+
+const uid=()=>"n"+Math.random().toString(36).slice(2,9);
+const seed=()=>({
+ theme:"森林",
+ fontSize:16,
+ globalNote:"# 記事\n這裡記錄跨文章的想法、待辦。\n\n> 提示：支援完整 Markdown、[[歡迎使用]] 雙向連結與 #備忘 標籤。",
+ sel:"d1",
+ trash:[],
+ events:[],
+ todos:[],
+ diaries:[],
+ contacts:[],
+ tree:[{id:"f1",type:"folder",name:"範例資料夾",open:true,kids:[
+  {id:"d1",type:"doc",name:"歡迎使用",tags:["指南","v6"],
+   content:`# 歡迎使用知識筆記系統 v6
+
+已正式從 \`localStorage\` 升級為 **IndexedDB** 大容量離線資料庫！
+
+## v6 新增功能
+- **IndexedDB 離線儲存**：自動無痛遷移舊有 \`localStorage\` 資料，容量遠高於 5MB
+- **雙向連結**：輸入 \`[[文章名稱]]\` 即可點擊跳轉，試點：[[雙向連結範例]]
+- **字體大小調整滑桿**：頂部 \`A\` 滑桿即時縮放 12px～24px
+- **單篇匯出 HTML**：按文章列 **「匯出HTML」** 產出可離線開啟的獨立網頁
+- **標籤與 #標籤 篩選**：支援文章標籤列與內文 \`#標籤\`（例如 #指南 #筆記），點擊左欄標籤快速篩選
+- **反白選字套用格式**：選取文字後按 **粗／斜／螢光／H1～H4** 會直接包住選取文字
+- **雙欄同步捲動**：雙欄模式下左右捲動比例自動連動
+- **文章內大綱（TOC）**：自動抓出 H1～H4 標題，展開點擊即可跳轉
+- **H3 / H4 快捷按鈕**：編輯列完整提供 \`H1\`、\`H2\`、\`H3\`、\`H4\`
+
+### 表格範例
+| 功能 | 快捷鍵／操作 | 說明 |
+| :--- | :---: | ---: |
+| 雙向連結 | [[文章名]] | 內部跳轉 |
+| 內文標籤 | #標籤名稱 | 點擊篩選 |
+| 螢光筆標記 | ==文字== | 醒目標記 |
+
+#### 結語
+點右上 **「說明」** 查看完整教學與可點擊複製的 Markdown 速查卡！`,
+   notes:"- [ ] 試試上方字體滑桿\n- [ ] 點擊左欄 #指南 標籤篩選\n- [x] 升級至 IndexedDB"},
+  {id:"d2",type:"doc",name:"雙向連結範例",tags:["範例","筆記"],
+   content:`# 雙向連結範例
+
+這是被 [[歡迎使用]] 連結過來的測試文章。
+
+你可以點 [[歡迎使用]] 返回上一篇，或點擊下方 #範例 標籤篩選。`,
+   notes:"- 任何不存在的 [[新文章名稱]] 點擊後也能快速建立！"}]}]
+});
+
+/* ---- IndexedDB Storage Layer ---- */
+const DB_NAME="kb_sys_idb", STORE_NAME="state", DB_KEY="main";
+let idb=null;
+function openDB(){
+ return new Promise((resolve)=>{
+  if(!window.indexedDB) return resolve(null);
+  const req=indexedDB.open(DB_NAME,1);
+  req.onupgradeneeded=e=>{
+   const db=e.target.result;
+   if(!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME);
+  };
+  req.onsuccess=e=>{idb=e.target.result;resolve(idb)};
+  req.onerror=()=>resolve(null);
+ });
+}
+function idbGet(key){
+ return new Promise((resolve)=>{
+  if(!idb) return resolve(null);
+  try{
+   const tx=idb.transaction(STORE_NAME,"readonly");
+   const req=tx.objectStore(STORE_NAME).get(key);
+   req.onsuccess=()=>resolve(req.result||null);
+   req.onerror=()=>resolve(null);
+  }catch(e){resolve(null)}
+ });
+}
+function idbSet(key,val){
+ return new Promise((resolve)=>{
+  if(!idb) return resolve(false);
+  try{
+   const tx=idb.transaction(STORE_NAME,"readwrite");
+   const req=tx.objectStore(STORE_NAME).put(val,key);
+   req.onsuccess=()=>resolve(true);
+   req.onerror=()=>resolve(false);
+  }catch(e){resolve(false)}
+ });
+}
+
+let S;
+const HIST={undo:[],redo:[],max:50};
+let typingTimer=null;
+let searchQ="";
+let activeTag="";
+let activeImgTarget=null;
+
+function snapshot(){
+ try{
+  const snap=JSON.stringify(S);
+  if(HIST.undo.length && HIST.undo[HIST.undo.length-1]===snap) return;
+  HIST.undo.push(snap);
+  if(HIST.undo.length>HIST.max) HIST.undo.shift();
+  HIST.redo=[];
+  updateUndoBtns();
+ }catch(e){}
+}
+function updateUndoBtns(){
+ const canU=HIST.undo.length>0, canR=HIST.redo.length>0;
+ document.querySelectorAll(".btn-undo").forEach(b=>b.disabled=!canU);
+ document.querySelectorAll(".btn-redo").forEach(b=>b.disabled=!canR);
+ const u=$("#bUndo"), r=$("#bRedo");
+ if(u) u.disabled=!canU;
+ if(r) r.disabled=!canR;
+}
+function doUndo(){
+ if(!HIST.undo.length) return toast("已無上一步");
+ clearTimeout(typingTimer);
+ HIST.redo.push(JSON.stringify(S));
+ S=JSON.parse(HIST.undo.pop());
+ if(!Array.isArray(S.trash)) S.trash=[];
+ save();applyTheme(S.theme);applyFontSize(S.fontSize);renderTree();renderDoc();updateUndoBtns();
+ toast("已復原（上一步）");
+}
+function doRedo(){
+ if(!HIST.redo.length) return toast("已無下一步");
+ clearTimeout(typingTimer);
+ HIST.undo.push(JSON.stringify(S));
+ S=JSON.parse(HIST.redo.pop());
+ if(!Array.isArray(S.trash)) S.trash=[];
+ save();applyTheme(S.theme);applyFontSize(S.fontSize);renderTree();renderDoc();updateUndoBtns();
+ toast("已重做（下一步）");
+}
+function pushTypingSnapshot(){
+ clearTimeout(typingTimer);
+ typingTimer=setTimeout(()=>snapshot(),600);
+}
+
+async function load(){
+ await openDB();
+ let data=await idbGet(DB_KEY);
+ if(!data){
+  // Auto-migrate from legacy localStorage if present
+  try{
+   const legacy=localStorage.getItem("kb_sys");
+   if(legacy){
+    data=JSON.parse(legacy);
+    if(data&&data.tree){
+     await idbSet(DB_KEY,data);
+     toast("已自動將舊資料升級遷移至 IndexedDB");
+    }
+   }
+  }catch(e){}
+ }
+ S=(data&&data.tree)?data:seed();
+ if(!Array.isArray(S.trash)) S.trash=[];
+ if(!Array.isArray(S.events)) S.events=[];
+ if(!Array.isArray(S.todos)) S.todos=[];
+ if(!Array.isArray(S.diaries)) S.diaries=[];
+ if(!Array.isArray(S.contacts)) S.contacts=[];
+ if(!S.fontSize) S.fontSize=16;
+}
+function save(){
+ if(idb){
+  idbSet(DB_KEY,S).then(ok=>{
+   if(!ok){
+    try{localStorage.setItem("kb_sys",JSON.stringify(S))}catch(e){toast("儲存失敗，請先按「存」備份 JSON")}
+   }
+  });
+ }else{
+  try{localStorage.setItem("kb_sys",JSON.stringify(S))}
+  catch(e){toast("儲存空間已滿，建議先「存」JSON 備份")}
+ }
+}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2000)}
+function copyText(txt,label){
+ const done=()=>toast("已複製："+(label||txt));
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+ }else fallbackCopy(txt,done);
+}
+function fallbackCopy(txt,cb){
+ const ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+ document.body.appendChild(ta);ta.select();try{document.execCommand("copy");cb()}catch(e){toast("複製失敗，請手動選取")}
+ ta.remove();
+}
+
+/* ---- Tags Extraction & Filtering ---- */
+function getDocTags(doc){
+ const set=new Set();
+ if(Array.isArray(doc.tags)) doc.tags.forEach(t=>{const c=String(t).trim().replace(/^#/,"");if(c)set.add(c)});
+ const txt=(doc.content||"")+"\n"+(doc.notes||"");
+ // Match inline #tag (avoid headings "# " and hex colors in URLs)
+ const re=/(?:^|[\s，。；、])#([^\s#.,;:!?()[\]{}<>'"\/]{1,20})/g;
+ let m;
+ while((m=re.exec(txt))!==null){
+  const t=m[1].trim();
+  if(t && !/^#{1,4}$/.test(t) && !/^[0-9a-fA-F]{3,6}$/.test(t)) set.add(t);
+ }
+ return Array.from(set);
+}
+function getAllTags(){
+ const set=new Set();
+ const walk=arr=>{for(const n of arr){if(n.type==="doc")getDocTags(n).forEach(t=>set.add(t));if(n.kids)walk(n.kids)}};
+ walk(S.tree);
+ (S.todos||[]).forEach(t=>getDocTags(t).forEach(x=>set.add(x)));
+ (S.diaries||[]).forEach(d=>getDocTags(d).forEach(x=>set.add(x)));
+ return Array.from(set).sort();
+}
+function renderTagBar(){
+ const tags=getAllTags();
+ const bar=$("#tag-bar");
+ if(!tags.length){bar.innerHTML="";bar.style.display="none";return}
+ bar.style.display="flex";
+ bar.innerHTML=`<span class="tag-chip${!activeTag?" on":""}" data-tag="">全部</span>`+
+  tags.map(t=>`<span class="tag-chip${activeTag===t?" on":""}" data-tag="${esc(t)}">#${esc(t)}</span>`).join("");
+ bar.querySelectorAll(".tag-chip").forEach(el=>el.onclick=()=>{
+  activeTag=(activeTag===el.dataset.tag)?"":el.dataset.tag;
+  renderTagBar();renderTree();renderDoc();
+ });
+}
+
+/* ---- Enhanced Markdown + Wiki Links + Tags + TOC + Highlight ---- */
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function escRe(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function hiText(htmlStr,q){
+ if(!q) return htmlStr;
+ const re=new RegExp("("+escRe(q)+")","gi");
+ return htmlStr.replace(/(<[^>]+>)|([^<]+)/g,(m,tag,txt)=>tag?tag:txt.replace(re,'<mark class="kw">$1</mark>'));
+}
+function findDocByName(name,arr=S.tree){
+ const target=name.trim().toLowerCase();
+ for(const n of arr){
+  if(n.type==="doc" && (n.name||"").trim().toLowerCase()===target) return n;
+  if(n.kids){const r=findDocByName(name,n.kids);if(r)return r}
+ }
+ return null;
+}
+function inl(s){
+ let out=esc(s);
+ const codes=[];
+ out=out.replace(/`([^`]+)`/g,(_,c)=>{codes.push(`<code>${c}</code>`);return `\x00C${codes.length-1}\x00`});
+ // Wiki links [[文章名稱]]
+ out=out.replace(/\[\[([^\]]+)\]\]/g,(_,nm)=>{
+  const exists=!!findDocByName(nm);
+  return `<a class="wiki${exists?"":" missing"}" data-wiki="${esc(nm)}" href="javascript:void(0)" title="${exists?"跳轉至文章":"點擊建立新文章"}">[[${esc(nm)}]]</a>`;
+ });
+ // Images
+ out=out.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g,(_,alt,url)=>{
+  if(/^(https?:|data:image\/|\.{0,2}\/)/i.test(url)) return `<img src="${url}" alt="${alt}" title="${alt}">`;
+  return `![${alt}](${url})`;
+ });
+ // Links
+ out=out.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ out=out.replace(/\*\*\*([^*]+)\*\*\*/g,"<b><i>$1</i></b>");
+ out=out.replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>");
+ out=out.replace(/\*([^*]+)\*/g,"<i>$1</i>");
+ out=out.replace(/~~([^~]+)~~/g,"<s>$1</s>");
+ out=out.replace(/==([^=]+)==/g,"<mark>$1</mark>");
+ out=out.replace(/\^([^^]+)\^/g,"<sup>$1</sup>");
+ out=out.replace(/~([^~]+)~/g,"<sub>$1</sub>");
+ // Inline #tags
+ out=out.replace(/(^|[\s，。；、])#([^\s#.,;:!?()[\]{}<>'"\/]{1,20})/g,(m,pre,t)=>{
+  if(/^[0-9a-fA-F]{3,6}$/.test(t)) return m;
+  return `${pre}<span class="itag" data-tag="${t}">#${t}</span>`;
+ });
+ out=out.replace(/\x00C(\d+)\x00/g,(_,i)=>codes[i]);
+ return out;
+}
+function isTableSep(line){
+ return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(line);
+}
+function parseRow(line){
+ return line.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+}
+function mdWithToc(src,kw="",tocPrefix="toc"){
+ const L=(src||"").split(/\r?\n/);let o="",i=0,list=null,toc=[];
+ const close=()=>{if(list){o+="</"+list+">";list=null}};
+ while(i<L.length){
+  let l=L[i];
+  if(/^```/.test(l)){close();let c=[];i++;while(i<L.length&&!/^```/.test(L[i]))c.push(L[i++]);o+="<pre><code>"+esc(c.join("\n"))+"</code></pre>";i++;continue}
+  if(l.includes("|") && i+1<L.length && isTableSep(L[i+1])){
+   close();
+   const headers=parseRow(l);
+   const aligns=parseRow(L[i+1]).map(s=>{
+    if(s.startsWith(":")&&s.endsWith(":")) return "center";
+    if(s.endsWith(":")) return "right";
+    return "left";
+   });
+   o+="<table><thead><tr>"+headers.map((h,idx)=>`<th style="text-align:${aligns[idx]||"left"}">${inl(h)}</th>`).join("")+"</tr></thead><tbody>";
+   i+=2;
+   while(i<L.length && L[i].trim() && L[i].includes("|")){
+    const row=parseRow(L[i]);
+    o+="<tr>"+headers.map((_,idx)=>`<td style="text-align:${aligns[idx]||"left"}">${inl(row[idx]||"")}</td>`).join("")+"</tr>";
+    i++;
+   }
+   o+="</tbody></table>";
+   continue;
+  }
+  let m;
+  if(m=l.match(/^\s*(#{1,4})\s*(.+?)\s*#*$/)){
+   close();
+   const lv=m[1].length, txt=m[2], id=`${tocPrefix}-${toc.length}`;
+   toc.push({lv,txt,id});
+   o+=`<h${lv} id="${id}">${inl(txt)}</h${lv}>`;
+  }
+  else if(/^---+\s*$/.test(l)){close();o+="<hr>"}
+  else if(m=l.match(/^>\s?(.*)/)){close();o+="<blockquote>"+inl(m[1])+"</blockquote>"}
+  else if(m=l.match(/^\s*[-*]\s+\[( |x)\]\s+(.*)/i)){if(list!="ul"){close();o+="<ul style='list-style:none;padding-left:.4em'>";list="ul"}o+=`<li>${m[1]==" "?"☐":"☑"} ${inl(m[2])}</li>`}
+  else if(m=l.match(/^\s*[-*]\s+(.*)/)){if(list!="ul"){close();o+="<ul>";list="ul"}o+="<li>"+inl(m[1])+"</li>"}
+  else if(m=l.match(/^\s*\d+\.\s+(.*)/)){if(list!="ol"){close();o+="<ol>";list="ol"}o+="<li>"+inl(m[1])+"</li>"}
+  else if(!l.trim())close();
+  else{close();o+="<p>"+inl(l)+"</p>"}
+  i++;
+ }
+ close();
+ return {html:kw?hiText(o,kw):o,toc};
+}
+function md(src,kw=""){return mdWithToc(src,kw).html}
+
+/* ---- Tree, Search, Drag & Drop, Trash ---- */
+function find(id,arr=S.tree,par=null){for(const n of arr){if(n.id===id)return{n,arr,par};if(n.kids){const r=find(id,n.kids,n);if(r)return r}}return null}
+function isDesc(ancestor,targetId){
+ if(!ancestor.kids) return false;
+ for(const k of ancestor.kids){if(k.id===targetId||isDesc(k,targetId))return true}
+ return false;
+}
+function matchNode(n,q,tag){
+ if(tag){
+  if(n.type!=="doc") return false;
+  if(!getDocTags(n).includes(tag)) return false;
+ }
+ if(!q) return true;
+ const ql=q.toLowerCase();
+ if((n.name||"").toLowerCase().includes(ql)) return true;
+ if(n.type==="doc"){
+  return (n.content||"").toLowerCase().includes(ql)||(n.notes||"").toLowerCase().includes(ql)||getDocTags(n).some(t=>("#"+t).toLowerCase().includes(ql));
+ }
+ return false;
+}
+function hasMatch(n,q,tag){
+ if(matchNode(n,q,tag)) return true;
+ if(n.kids) return n.kids.some(k=>hasMatch(k,q,tag));
+ return false;
+}
+function collectFolders(arr=S.tree,depth=0,out=[]){
+ for(const n of arr){
+  if(n.type==="folder"){out.push({id:n.id,label:"　".repeat(depth)+"📂 "+n.name});collectFolders(n.kids||[],depth+1,out)}
+ }
+ return out;
+}
+function updateTrashCount(){
+ const el=$("#trash-cnt"); if(el) el.textContent=(S.trash||[]).length;
+ const tb=$("#trash-btn"); if(tb) tb.classList.toggle("sel",S.sel==="__TRASH__");
+}
+let dragId=null;
+function renderTree(){
+ renderTagBar();
+ const q=searchQ.trim(), filtering=!!(q||activeTag);
+ const hiName=nm=>q?hiText(esc(nm),q):esc(nm);
+ const h=(arr)=>arr.map(n=>{
+  if(filtering && !hasMatch(n,q,activeTag)) return "";
+  const sel=n.id===S.sel?" sel":"";
+  const open=filtering?true:n.open;
+  if(n.type==="folder"){
+   return`<div class="n${sel}" draggable="${!filtering}" data-id="${n.id}" data-type="folder"><span class="nm">${open?"📂":"📁"} ${hiName(n.name)}</span></div>`+(open?`<div class="kids">${h(n.kids)}</div>`:"");
+  }
+  return`<div class="n${sel}" draggable="${!filtering}" data-id="${n.id}" data-type="doc"><span class="nm">📄 ${hiName(n.name)}</span></div>`;
+ }).join("");
+ const treeHtml=h(S.tree);
+ $("#tree").innerHTML=(treeHtml||`<div class="empty" style="margin-top:20px">${filtering?"找不到符合的項目":"尚無內容，請按＋資料夾"}</div>`)+
+  (!filtering&&S.tree.length?`<div class="drop-root" id="drop-root">拖曳至此處移至最外層</div>`:"");
+ updateTrashCount();
+ bindDrag();
+}
+function bindDrag(){
+ $("#tree").querySelectorAll(".n[draggable='true']").forEach(el=>{
+  el.ondragstart=e=>{dragId=el.dataset.id;e.dataTransfer.effectAllowed="move";el.style.opacity=".5"};
+  el.ondragend=()=>{dragId=null;el.style.opacity="";clearDragCls()};
+  el.ondragover=e=>{
+   if(!dragId||dragId===el.dataset.id) return;
+   e.preventDefault();
+   clearDragCls();
+   const rect=el.getBoundingClientRect();
+   const y=(e.clientY-rect.top)/rect.height;
+   if(el.dataset.type==="folder" && y>0.25 && y<0.75) el.classList.add("drag-over-in");
+   else if(y<0.5) el.classList.add("drag-over-top");
+   else el.classList.add("drag-over-bottom");
+  };
+  el.ondragleave=()=>el.classList.remove("drag-over-top","drag-over-bottom","drag-over-in");
+  el.ondrop=e=>{
+   e.preventDefault();
+   const targetId=el.dataset.id;
+   if(!dragId||dragId===targetId) return;
+   const srcR=find(dragId), dstR=find(targetId);
+   if(!srcR||!dstR) return;
+   if(isDesc(srcR.n,targetId)) return toast("不能移到自己的子資料夾內");
+   const rect=el.getBoundingClientRect();
+   const y=(e.clientY-rect.top)/rect.height;
+   snapshot();
+   srcR.arr.splice(srcR.arr.indexOf(srcR.n),1);
+   if(dstR.n.type==="folder" && y>0.25 && y<0.75){
+    dstR.n.open=true;dstR.n.kids.push(srcR.n);
+   }else{
+    const idx=dstR.arr.indexOf(dstR.n);
+    dstR.arr.splice(y<0.5?idx:idx+1,0,srcR.n);
+   }
+   clearDragCls();save();renderTree();renderDoc();toast("已移動："+srcR.n.name);
+  };
+ });
+ const dr=$("#drop-root");
+ if(dr){
+  dr.ondragover=e=>{if(!dragId)return;e.preventDefault();dr.classList.add("drag-over-in")};
+  dr.ondragleave=()=>dr.classList.remove("drag-over-in");
+  dr.ondrop=e=>{
+   e.preventDefault();dr.classList.remove("drag-over-in");
+   if(!dragId)return;const srcR=find(dragId);if(!srcR)return;
+   snapshot();srcR.arr.splice(srcR.arr.indexOf(srcR.n),1);S.tree.push(srcR.n);
+   save();renderTree();toast("已移至最外層");
+  };
+ }
+}
+function clearDragCls(){$("#tree").querySelectorAll(".n,.drop-root").forEach(x=>x.classList.remove("drag-over-top","drag-over-bottom","drag-over-in"))}
+
+$("#search-in").oninput=e=>{searchQ=e.target.value;renderTree();renderDoc()};
+$("#search-clr").onclick=()=>{searchQ="";activeTag="";$("#search-in").value="";renderTree();renderDoc()};
+
+$("#tree").onclick=e=>{
+ const el=e.target.closest(".n");if(!el)return;
+ const r=find(el.dataset.id);if(!r)return;
+ S.sel=el.dataset.id;
+ if(r.n.type==="folder")r.n.open=!r.n.open;
+ else if(innerWidth<800)setLeft(false);
+ save();renderTree();renderDoc();
+};
+$("#trash-btn").onclick=()=>{
+ S.sel="__TRASH__";
+ if(innerWidth<800)setLeft(false);
+ save();renderTree();renderDoc();
+};
+function container(){const r=find(S.sel);if(!r)return S.tree;return r.n.type==="folder"?r.n.kids:r.arr}
+$("#tools").onclick=e=>{
+ const a=e.target.dataset.a;if(!a)return;
+ if(a==="addF"||a==="addD"){
+  const nm=prompt(a==="addF"?"資料夾名稱":"文章標題");if(!nm)return;
+  snapshot();
+  const n=a==="addF"?{id:uid(),type:"folder",name:nm,open:true,kids:[]}:{id:uid(),type:"doc",name:nm,tags:[],content:"# "+nm+"\n\n",notes:""};
+  const r=find(S.sel);if(r&&r.n.type==="folder")r.n.open=true;
+  container().push(n);S.sel=n.id;
+  save();renderTree();renderDoc();
+ }else{
+  const r=find(S.sel);if(!r)return toast("請先選取項目");
+  if(a==="ren"){
+   const nm=prompt("新名稱",r.n.name);if(!nm)return;
+   snapshot();r.n.name=nm;save();renderTree();renderDoc();
+  }else if(a==="move"){
+   const folders=collectFolders().filter(f=>f.id!==r.n.id && !isDesc(r.n,f.id));
+   const opts=`<option value="__ROOT__">📁 最外層（根目錄）</option>`+folders.map(f=>`<option value="${f.id}">${esc(f.label)}</option>`).join("");
+   modal(`<div class="bar"><b>移動「${esc(r.n.name)}」</b><button data-close="1">取消</button></div>
+    <p>選擇目標資料夾：</p>
+    <select id="mvSel" style="width:100%;padding:6px;margin-bottom:10px;border:1px solid var(--ln);border-radius:6px;background:var(--bg)">${opts}</select>
+    <div style="text-align:right"><button id="mvOk" style="background:var(--ac);color:var(--tt);border:0;border-radius:6px;padding:5px 14px;cursor:pointer">確定移動</button></div>`);
+   $("#mvOk").onclick=()=>{
+    const dest=$("#mvSel").value;
+    snapshot();
+    r.arr.splice(r.arr.indexOf(r.n),1);
+    if(dest==="__ROOT__") S.tree.push(r.n);
+    else{const dr=find(dest);if(dr&&dr.n.kids){dr.n.open=true;dr.n.kids.push(r.n)}}
+    $("#modal").classList.remove("on");
+    save();renderTree();renderDoc();toast("已移動："+r.n.name);
+   };
+  }else if(confirm("移至垃圾桶：「"+r.n.name+"」"+(r.n.kids?"（含子項目）":"")+"？")){
+   snapshot();
+   const [removed]=r.arr.splice(r.arr.indexOf(r.n),1);
+   S.trash.unshift({node:removed,deletedAt:new Date().toLocaleString("zh-TW",{hour12:false})});
+   S.sel=null;
+   toast("已移至垃圾桶");
+   save();renderTree();renderDoc();
+  }
+ }
+};
+
+/* ---- Image Compression to Base64 ---- */
+function compressImage(file,maxW=1024,quality=0.78){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onerror=reject;
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=reject;
+   img.onload=()=>{
+    let w=img.width,h=img.height;
+    if(w>maxW){h=Math.round(h*maxW/w);w=maxW}
+    const c=document.createElement("canvas");c.width=w;c.height=h;
+    c.getContext("2d").drawImage(img,0,0,w,h);
+    resolve(c.toDataURL("image/jpeg",quality));
+   };
+   img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+ });
+}
+$("#imgFile").onchange=async e=>{
+ const f=e.target.files[0];if(!f||!activeImgTarget) return;
+ try{
+  toast("圖片壓縮中…");
+  const dataUrl=await compressImage(f,960,0.75);
+  const alt=(f.name||"圖片").replace(/\.[^.]+$/,"");
+  insertAtCursor(activeImgTarget,`\n![${alt}](${dataUrl})\n`);
+  toast("已插入壓縮圖片");
+ }catch(err){toast("圖片處理失敗")}
+ e.target.value="";activeImgTarget=null;
+};
+
+/* ---- Document, Split Sync Scroll, TOC, Tags, Wrap Selection, Export HTML/.md ---- */
+const ed={c:"view",n:"view"};
+const QUICK_SNIPPETS=[
+ {lbl:"H1",pre:"# ",block:true},
+ {lbl:"H2",pre:"## ",block:true},
+ {lbl:"H3",pre:"### ",block:true},
+ {lbl:"H4",pre:"#### ",block:true},
+ {lbl:"粗",pre:"**",suf:"**",ph:"粗體"},
+ {lbl:"斜",pre:"*",suf:"*",ph:"斜體"},
+ {lbl:"刪除",pre:"~~",suf:"~~",ph:"刪除文字"},
+ {lbl:"螢光",pre:"==",suf:"==",ph:"標記"},
+ {lbl:"連結",pre:"[",suf:"](https://example.com)",ph:"連結文字"},
+ {lbl:"雙向",pre:"[[",suf:"]]",ph:"文章名稱"},
+ {lbl:"引用",pre:"> ",block:true},
+ {lbl:"待辦",pre:"- [ ] ",block:true},
+ {lbl:"表",raw:"\n| 欄位1 | 欄位2 |\n| :--- | :--- |\n| 內容A | 內容B |\n"},
+ {lbl:"分隔",raw:"\n---\n"}
+];
+
+function applySnippet(ta,q){
+ const s=ta.selectionStart, e=ta.selectionEnd, sel=ta.value.slice(s,e);
+ let ins="", newS=s, newE=s;
+ if(q.raw){
+  ins=q.raw;newS=newE=s+ins.length;
+ }else if(q.block){
+  const prefix=(s>0 && ta.value[s-1]!=="\n" ? "\n" : "")+q.pre;
+  ins=prefix+sel;
+  newS=s+prefix.length;newE=newS+sel.length;
+ }else{
+  const body=sel||q.ph||"";
+  ins=(q.pre||"")+body+(q.suf||"");
+  newS=s+(q.pre||"").length;
+  newE=newS+body.length;
+ }
+ ta.value=ta.value.slice(0,s)+ins+ta.value.slice(e);
+ ta.focus();ta.setSelectionRange(newS,newE);
+ ta.dispatchEvent(new Event("input"));
+}
+function insertAtCursor(ta,text){
+ const s=ta.selectionStart,e=ta.selectionEnd;
+ ta.value=ta.value.slice(0,s)+text+ta.value.slice(e);
+ ta.selectionStart=ta.selectionEnd=s+text.length;
+ ta.focus();ta.dispatchEvent(new Event("input"));
+}
+function bindSyncScroll(ta,preview){
+ if(!ta||!preview) return;
+ let lock=false;
+ ta.onscroll=()=>{
+  if(lock) return;lock=true;
+  const ratio=ta.scrollHeight>ta.clientHeight ? ta.scrollTop/(ta.scrollHeight-ta.clientHeight) : 0;
+  preview.scrollTop=ratio*(preview.scrollHeight-preview.clientHeight);
+  requestAnimationFrame(()=>lock=false);
+ };
+ preview.onscroll=()=>{
+  if(lock) return;lock=true;
+  const ratio=preview.scrollHeight>preview.clientHeight ? preview.scrollTop/(preview.scrollHeight-preview.clientHeight) : 0;
+  ta.scrollTop=ratio*(ta.scrollHeight-ta.clientHeight);
+  requestAnimationFrame(()=>lock=false);
+ };
+}
+function bindEditActions(prefix,ta,getVal){
+ const selAll=$(`#${prefix}All`), cp=$(`#${prefix}Copy`), ps=$(`#${prefix}Paste`), upImg=$(`#${prefix}Img`);
+ if(selAll) selAll.onclick=()=>{ta.focus();ta.select();toast("已全選")};
+ if(cp) cp.onclick=()=>{
+  const txt=(ta.selectionStart!==ta.selectionEnd)?ta.value.slice(ta.selectionStart,ta.selectionEnd):getVal();
+  copyText(txt,"內容");
+ };
+ if(ps) ps.onclick=async()=>{
+  if(navigator.clipboard&&navigator.clipboard.readText){
+   try{const txt=await navigator.clipboard.readText();if(txt)insertAtCursor(ta,txt);else toast("剪貼簿是空的")}
+   catch(e){toast("瀏覽器阻擋讀取剪貼簿，請長按或按 Ctrl+V 貼上")}
+  }else toast("請長按或按 Ctrl+V 貼上");
+ };
+ if(upImg) upImg.onclick=()=>{activeImgTarget=ta;$("#imgFile").click()};
+}
+function bindPreviewInteractions(container){
+ if(!container) return;
+ container.querySelectorAll("a.wiki").forEach(a=>a.onclick=()=>{
+  const nm=a.dataset.wiki;
+  const found=findDocByName(nm);
+  if(found){
+   S.sel=found.id;save();renderTree();renderDoc();toast("已跳轉："+found.name);
+  }else if(confirm(`尚無「${nm}」，要立即建立新文章嗎？`)){
+   snapshot();
+   const doc={id:uid(),type:"doc",name:nm,tags:[],content:`# ${nm}\n\n`,notes:""};
+   container().push?0:null;
+   S.tree.push(doc);S.sel=doc.id;save();renderTree();renderDoc();toast("已建立："+nm);
+  }
+ });
+ container.querySelectorAll("span.itag").forEach(sp=>sp.onclick=()=>{
+  activeTag=sp.dataset.tag;renderTagBar();renderTree();renderDoc();toast("篩選標籤：#"+activeTag);
+ });
+}
+function renderTocHtml(toc){
+ if(toc.length<2) return "";
+ return `<details class="toc-box" open><summary>📑 文章大綱（${toc.length}）</summary><ul class="toc-list">`+
+  toc.map(t=>`<li class="toc-l${t.lv}"><a data-goto="${t.id}">${esc(t.txt)}</a></li>`).join("")+
+  `</ul></details>`;
+}
+function bindTocClicks(root){
+ if(!root) return;
+ root.querySelectorAll("[data-goto]").forEach(a=>a.onclick=()=>{
+  const target=document.getElementById(a.dataset.goto);
+  if(target) target.scrollIntoView({behavior:"smooth",block:"start"});
+ });
+}
+function renderTrash(){
+ const D=$("#doc");
+ const items=S.trash||[];
+ D.innerHTML=`<div class="bar"><b>🗑 垃圾桶（共 ${items.length} 項）</b>`+
+  (items.length?`<button id="tEmpty">清空垃圾桶</button>`:"")+`</div>`+
+  (items.length?items.map((it,idx)=>`
+   <div class="trash-item">
+    <div class="info">
+     <div><b>${it.node.type==="folder"?"📂":"📄"} ${esc(it.node.name)}</b></div>
+     <div class="meta">刪除時間：${esc(it.deletedAt||"未知")}${it.node.kids?`・含 ${it.node.kids.length} 個子項目`:""}</div>
+    </div>
+    <button data-restore="${idx}">還原</button>
+    <button data-purge="${idx}">永久刪除</button>
+   </div>`).join(""):`<div class="empty">垃圾桶是空的</div>`);
+ if($("#tEmpty"))$("#tEmpty").onclick=()=>{
+  if(!confirm("確定清空垃圾桶？此動作可用上一步復原，但建議先確認。"))return;
+  snapshot();S.trash=[];save();renderTree();renderDoc();toast("已清空垃圾桶");
+ };
+ D.querySelectorAll("[data-restore]").forEach(b=>b.onclick=()=>{
+  snapshot();const idx=+b.dataset.restore;const it=S.trash.splice(idx,1)[0];
+  if(it){S.tree.push(it.node);S.sel=it.node.id;toast("已還原："+it.node.name)}
+  save();renderTree();renderDoc();
+ });
+ D.querySelectorAll("[data-purge]").forEach(b=>b.onclick=()=>{
+  const idx=+b.dataset.purge;const it=S.trash[idx];if(!it)return;
+  if(!confirm("永久刪除「"+it.node.name+"」？"))return;
+  snapshot();S.trash.splice(idx,1);save();renderTree();renderDoc();toast("已永久刪除");
+ });
+}
+function modeButtons(which,cur){
+ return `<span class="mode-grp">
+  <button type="button" data-m="${which}:view" class="${cur==="view"?"on":""}">預覽</button>
+  <button type="button" data-m="${which}:split" class="${cur==="split"?"on":""}">雙欄</button>
+  <button type="button" data-m="${which}:edit" class="${cur==="edit"?"on":""}">編輯</button>
+ </span>`;
+}
+function exportSingleHtml(d){
+ const cRes=mdWithToc(d.content,"","e");
+ const nRes=d.notes?mdWithToc(d.notes,"","en"):null;
+ const t=THEMES[S.theme]||THEMES["森林"];
+ const out=`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.name)}</title><style>
+body{font:${S.fontSize||16}px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:${t[0]};color:${t[2]};margin:0;padding:24px 16px}
+.wrap{max-width:860px;margin:0 auto;background:${t[1]};border:1px solid ${t[5]};border-radius:12px;padding:20px 26px}
+h1,h2,h3,h4{color:${t[4]};line-height:1.3}h1{border-bottom:1px solid ${t[5]};padding-bottom:6px}
+code{background:${t[6]};padding:1px 5px;border-radius:4px;font-family:ui-monospace,Menlo,monospace}
+pre{background:${t[6]};padding:12px;border-radius:8px;overflow:auto;border:1px solid ${t[5]}}pre code{padding:0;background:transparent}
+blockquote{margin:.6em 0;padding:4px 12px;border-left:4px solid ${t[4]};color:${t[3]};background:${t[0]}}
+table{border-collapse:collapse;width:100%;margin:.8em 0}th,td{border:1px solid ${t[5]};padding:6px 10px}th{background:${t[6]};color:${t[4]}}
+img{max-width:100%;height:auto;border-radius:8px}mark{background:#ffe58f;color:#222;padding:0 3px;border-radius:3px}
+.notes{margin-top:24px;padding:12px 16px;border:2px solid ${t[4]};border-radius:10px;background:${t[6]}}
+.meta{font-size:13px;color:${t[3]};margin-bottom:12px}
+
+#left-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:5px 4px;border-bottom:1px solid var(--ln);background:var(--bg)}
+#left-tabs button{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:4px 2px;cursor:pointer;font-size:12px;color:var(--tx);white-space:nowrap}
+#left-tabs button.on{background:var(--ac);color:var(--tt);border-color:var(--ac);font-weight:bold}
+.panel-view{flex:1;overflow:auto;padding:8px;display:none;flex-direction:column;gap:8px}
+.panel-view.on{display:flex}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.cal-hdr b{font-size:14px}
+.cal-hdr button{background:var(--hl);border:1px solid var(--ln);border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.cal-dow{color:var(--mu);font-weight:bold;padding:2px 0}
+.cal-day{padding:5px 0;border-radius:6px;cursor:pointer;position:relative;border:1px solid transparent}
+.cal-day:hover{background:var(--hl)}
+.cal-day.other{color:var(--mu);opacity:.5}
+.cal-day.today{border-color:var(--ac);font-weight:bold}
+.cal-day.sel{background:var(--ac);color:var(--tt)}
+.cal-day.has-ev::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--ac);position:absolute;bottom:2px;left:50%;transform:translateX(-50%)}
+.cal-day.sel.has-ev::after{background:var(--tt)}
+.ev-list,.todo-list,.diary-list{display:flex;flex-direction:column;gap:5px}
+.ev-item,.todo-item,.diary-item{background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:6px 8px;font-size:13px}
+.ev-item{display:flex;align-items:center;gap:6px}
+.todo-item{display:flex;align-items:center;gap:6px}
+.todo-item.done span{text-decoration:line-through;color:var(--mu)}
+.todo-item span{flex:1;overflow-wrap:anywhere}
+.mini-btn{background:transparent;border:0;color:var(--mu);cursor:pointer;padding:0 3px;font-size:12px}
+.mini-btn:hover{color:var(--ac)}
+.row-in{display:flex;gap:4px}
+.row-in input{flex:1;min-width:0;padding:5px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--pn);font-size:13px}
+.row-in button{background:var(--ac);color:var(--tt);border:0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:13px;white-space:nowrap}
+.diary-item{cursor:pointer}
+.diary-item.sel{border-color:var(--ac);background:var(--hl)}
+.diary-item .d-meta{font-size:11px;color:var(--mu)}
+.diary-item .d-prev{font-size:12px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+</style></head><body><div class="wrap"><div class="meta">標籤：${getDocTags(d).map(x=>"#"+esc(x)).join(" ")||"無"}</div>${cRes.html}${nRes?`<div class="notes"><h3>⭐ 重點記事本</h3>${nRes.html}</div>`:""}</div></body></html>`;
+ const a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([out],{type:"text/html;charset=utf-8"}));
+ a.download=(d.name||"note").replace(/[\\/:*?"<>|]/g,"_")+".html";
+ a.click();toast("已匯出單一純 HTML 網頁");
+}
+function renderDoc(){
+ if(S.sel==="__TRASH__"){renderTrash();return}
+ const r=find(S.sel),D=$("#doc");
+ if(!r||r.n.type!=="doc"){D.innerHTML='<div class="empty">請從左側選擇文章，或新增一篇。</div>';return}
+ const d=r.n, kw=searchQ.trim();
+ const cRes=mdWithToc(d.content,kw,"tc");
+ const nRes=mdWithToc(d.notes,kw,"tn");
+ const quickBar=(p)=>`<div class="quick-md" id="q${p}">`+
+  QUICK_SNIPPETS.map((q,i)=>`<button type="button" data-q="${i}">${q.lbl}</button>`).join("")+
+  `<button type="button" id="${p}Img" title="從本機選圖並壓縮為 Base64 離線插入">傳圖</button>`+
+  `<button type="button" id="${p}All">全選</button>`+
+  `<button type="button" id="${p}Copy">複製</button>`+
+  `<button type="button" id="${p}Paste">貼上</button>`+
+  `</div>`;
+
+ const cHtml=ed.c==="view"
+  ? `${renderTocHtml(cRes.toc)}<div class="md" id="pC">${cRes.html}</div>`
+  : ed.c==="split"
+  ? `${quickBar("c")}<div class="split-wrap"><textarea id="tC">${esc(d.content)}</textarea><div class="md" id="pC">${cRes.html}</div></div>`
+  : `${quickBar("c")}<textarea id="tC">${esc(d.content)}</textarea>`;
+
+ const nHtml=ed.n==="view"
+  ? `<div class="md" id="pN">${nRes.html||"<p style='color:var(--mu)'>尚無重點，按編輯新增。</p>"}</div>`
+  : ed.n==="split"
+  ? `${quickBar("n")}<div class="split-wrap"><textarea id="tN" style="min-height:140px">${esc(d.notes)}</textarea><div class="md" id="pN">${nRes.html||"<p style='color:var(--mu)'>尚無重點</p>"}</div></div>`
+  : `${quickBar("n")}<textarea id="tN" style="min-height:140px">${esc(d.notes)}</textarea>`;
+
+ const tagsStr=Array.isArray(d.tags)?d.tags.join(", "):"";
+ D.innerHTML=`<div class="bar"><b>📄 ${esc(d.name)} <span class="meta-txt">(${(d.content||"").length} 字)</span></b>
+  ${ed.c!=="view"?`<button type="button" class="btn-undo" title="上一步 (Ctrl+Z)">↶</button><button type="button" class="btn-redo" title="下一步 (Ctrl+Y)">↷</button>`:""}
+  ${modeButtons("c",ed.c)}
+  <button type="button" id="bExpMd" title="匯出單篇 .md">匯出.md</button>
+  <button type="button" id="bExpHtml" title="匯出單一純 HTML 網頁">匯出HTML</button>
+  <button type="button" id="bPrint" title="列印或存為 PDF">列印</button>
+ </div>
+ <div class="doc-tags">🏷 標籤：<input type="text" id="doc-tags-in" value="${esc(tagsStr)}" placeholder="以逗號分隔，如：工作, 財務"></div>
+ ${cHtml}
+ <div class="notes"><div class="bar"><b>⭐ 重點記事本</b>
+  ${ed.n!=="view"?`<button type="button" class="btn-undo" title="上一步 (Ctrl+Z)">↶</button><button type="button" class="btn-redo" title="下一步 (Ctrl+Y)">↷</button>`:""}
+  ${modeButtons("n",ed.n)}
+ </div>${nHtml}</div>`;
+
+ bindTocClicks(D);
+ bindPreviewInteractions($("#pC"));
+ bindPreviewInteractions($("#pN"));
+
+ $("#doc-tags-in").onchange=e=>{
+  snapshot();
+  d.tags=e.target.value.split(/[,，]/).map(s=>s.trim().replace(/^#/,"")).filter(Boolean);
+  save();renderTagBar();renderTree();toast("已更新標籤");
+ };
+ D.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{
+  const [w,m]=b.dataset.m.split(":");ed[w]=m;renderDoc();
+ });
+ D.querySelectorAll(".btn-undo").forEach(b=>b.onclick=doUndo);
+ D.querySelectorAll(".btn-redo").forEach(b=>b.onclick=doRedo);
+ updateUndoBtns();
+
+ $("#bExpMd").onclick=()=>{
+  const full=d.content+(d.notes?`\n\n---\n\n## 重點記事本\n\n${d.notes}`:"");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([full],{type:"text/markdown;charset=utf-8"}));
+  a.download=(d.name||"note").replace(/[\\/:*?"<>|]/g,"_")+".md";
+  a.click();toast("已匯出 .md");
+ };
+ $("#bExpHtml").onclick=()=>exportSingleHtml(d);
+ $("#bPrint").onclick=()=>window.print();
+
+ if($("#tC")){
+  const ta=$("#tC");
+  ta.onfocus=()=>snapshot();
+  ta.oninput=e=>{
+   d.content=e.target.value;save();pushTypingSnapshot();
+   if($("#pC")){
+    const res=mdWithToc(d.content,kw,"tc");
+    $("#pC").innerHTML=res.html;
+    bindPreviewInteractions($("#pC"));
+   }
+  };
+  $("#qc").onclick=e=>{const b=e.target.closest("[data-q]");if(b)applySnippet(ta,QUICK_SNIPPETS[+b.dataset.q])};
+  bindEditActions("c",ta,()=>d.content);
+  if(ed.c==="split") bindSyncScroll(ta,$("#pC"));
+ }
+ if($("#tN")){
+  const ta=$("#tN");
+  ta.onfocus=()=>snapshot();
+  ta.oninput=e=>{
+   d.notes=e.target.value;save();pushTypingSnapshot();
+   if($("#pN")){
+    const res=mdWithToc(d.notes,kw,"tn");
+    $("#pN").innerHTML=res.html||"<p style='color:var(--mu)'>尚無重點</p>";
+    bindPreviewInteractions($("#pN"));
+   }
+  };
+  $("#qn").onclick=e=>{const b=e.target.closest("[data-q]");if(b)applySnippet(ta,QUICK_SNIPPETS[+b.dataset.q])};
+  bindEditActions("n",ta,()=>d.notes);
+  if(ed.n==="split") bindSyncScroll(ta,$("#pN"));
+ }
+}
+
+
+/* ---- Left Tabs: Google-Calendar-style Calendar, Unified Todos & Diary ---- */
+let activeLeftTab="tree";
+let calView="month"; // "month" | "week" | "agenda"
+const pad2=n=>String(n).padStart(2,"0");
+const todayStr=()=>{const d=new Date();return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`};
+const parseDateStr=s=>{const [y,m,d]=(s||todayStr()).split("-").map(Number);return new Date(y,m-1,d)};
+const fmtDateObj=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+let calYear=(new Date()).getFullYear(), calMonth=(new Date()).getMonth(), calSelected=todayStr();
+let activeDiaryId=null, activeTodoId=null, activeContactId=null;
+let todoFilterStatus="all", todoFilterPrio="all";
+const EV_COLORS={
+ "#2f6f5e":"工作",
+ "#1c7ab8":"個人",
+ "#c8502a":"重要",
+ "#6c4fc2":"學習",
+ "#d1456f":"家庭",
+ "#b0791c":"其他"
+};
+const evMode={c:"view"};
+const todoEdMode={c:"view"};
+const diaryEdMode={c:"view"};
+
+function switchLeftTab(tab){
+ activeLeftTab=tab;
+ document.querySelectorAll("#left-tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+ $("#panel-tree").classList.toggle("on",tab==="tree");
+ $("#panel-cal").classList.toggle("on",tab==="cal");
+ $("#panel-todo").classList.toggle("on",tab==="todo");
+ $("#panel-diary").classList.toggle("on",tab==="diary");
+ $("#panel-contact").classList.toggle("on",tab==="contact");
+ if(tab==="tree"){renderTree();renderDoc()}
+ if(tab==="cal"){renderCal();renderMainCal()}
+ if(tab==="todo"){renderTodos();renderTodoDoc()}
+ if(tab==="diary"){renderDiaryList();renderDiaryDoc()}
+ if(tab==="contact"){renderContactTree();renderContactDoc()}
+}
+$("#left-tabs").onclick=e=>{const b=e.target.closest("[data-tab]");if(b)switchLeftTab(b.dataset.tab)};
+
+function getEventsForDate(ds){
+ const target=parseDateStr(ds);
+ return (S.events||[]).filter(ev=>{
+  if(ev.date===ds) return true;
+  if(!ev.repeat || ev.repeat==="none") return false;
+  const start=parseDateStr(ev.date);
+  if(target<start) return false;
+  if(ev.repeat==="daily") return true;
+  if(ev.repeat==="weekly") return target.getDay()===start.getDay();
+  if(ev.repeat==="monthly") return target.getDate()===start.getDate();
+  if(ev.repeat==="yearly") return target.getMonth()===start.getMonth() && target.getDate()===start.getDate();
+  return false;
+ }).sort((a,b)=>(a.allDay?0:1)-(b.allDay?0:1)||(a.startTime||"").localeCompare(b.startTime||""));
+}
+
+function openEventModal(ev=null,defaultDate=null){
+ const isNew=!ev;
+ const data=ev||{id:uid(),title:"",date:defaultDate||calSelected||todayStr(),endDate:"",startTime:"09:00",endTime:"10:00",allDay:false,color:"#2f6f5e",location:"",repeat:"none",desc:""};
+ const colorOpts=Object.entries(EV_COLORS).map(([hex,lbl])=>`<option value="${hex}" ${data.color===hex?"selected":""}>${lbl}</option>`).join("");
+ modal(`<div class="bar"><b>${isNew?"＋ 新增行事曆活動":"✎ 編輯行事曆活動"}</b><button data-close="1">取消</button></div>
+  <div class="ev-form-row"><label>標題</label><input id="evMTitle" value="${esc(data.title)}" placeholder="例如：團隊週會"></div>
+  <div class="ev-form-row"><label>日期</label><input type="date" id="evMDate" value="${esc(data.date)}"><label style="min-width:auto"><input type="checkbox" id="evMAll" ${data.allDay?"checked":""}> 全天</label></div>
+  <div class="ev-form-row" id="evTimeRow" style="${data.allDay?"display:none":""}"><label>時間</label><input type="time" id="evMStart" value="${esc(data.startTime||"09:00")}"><span>至</span><input type="time" id="evMEnd" value="${esc(data.endTime||"10:00")}"></div>
+  <div class="ev-form-row"><label>分類顏色</label><select id="evMColor">${colorOpts}</select><label>重複</label><select id="evMRepeat">
+   <option value="none" ${data.repeat==="none"?"selected":""}>不重複</option>
+   <option value="daily" ${data.repeat==="daily"?"selected":""}>每天</option>
+   <option value="weekly" ${data.repeat==="weekly"?"selected":""}>每週</option>
+   <option value="monthly" ${data.repeat==="monthly"?"selected":""}>每月</option>
+   <option value="yearly" ${data.repeat==="yearly"?"selected":""}>每年</option>
+  </select></div>
+  <div class="ev-form-row"><label>地點</label><input id="evMLoc" value="${esc(data.location||"")}" placeholder="選填"></div>
+  <div class="ev-form-row"><label>備註</label><textarea id="evMDesc" style="min-height:90px" placeholder="支援 Markdown 備註">${esc(data.desc||"")}</textarea></div>
+  <div class="bar" style="justify-content:flex-end;margin-top:12px">
+   ${isNew?"":`<button type="button" id="evMDel" style="margin-right:auto;color:#c8502a">刪除此活動</button>`}
+   <button type="button" id="evMSave" style="background:var(--ac);color:var(--tt);border:0;padding:5px 16px">儲存活動</button>
+  </div>`);
+ $("#evMAll").onchange=e=>{$("#evTimeRow").style.display=e.target.checked?"none":"flex"};
+ if($("#evMDel"))$("#evMDel").onclick=()=>{
+  if(!confirm("確定刪除此活動？")) return;
+  snapshot();S.events=S.events.filter(x=>x.id!==data.id);
+  $("#modal").classList.remove("on");save();renderCal();renderMainCal();toast("已刪除活動");
+ };
+ $("#evMSave").onclick=()=>{
+  const title=$("#evMTitle").value.trim();if(!title)return toast("請輸入活動標題");
+  snapshot();
+  const obj={
+   id:data.id,
+   title,
+   date:$("#evMDate").value||todayStr(),
+   allDay:$("#evMAll").checked,
+   startTime:$("#evMStart").value||"09:00",
+   endTime:$("#evMEnd").value||"10:00",
+   color:$("#evMColor").value||"#2f6f5e",
+   repeat:$("#evMRepeat").value||"none",
+   location:$("#evMLoc").value.trim(),
+   desc:$("#evMDesc").value
+  };
+  const idx=S.events.findIndex(x=>x.id===data.id);
+  if(idx>=0) S.events[idx]=obj; else S.events.push(obj);
+  calSelected=obj.date;
+  const dt=parseDateStr(obj.date);calYear=dt.getFullYear();calMonth=dt.getMonth();
+  $("#modal").classList.remove("on");save();renderCal();renderMainCal();toast(isNew?"已新增活動":"已更新活動");
+ };
+}
+
+function renderCal(){
+ const p=$("#panel-cal");
+ const q=searchQ.trim().toLowerCase();
+ const first=new Date(calYear,calMonth,1);
+ const startDow=first.getDay();
+ const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+ const prevDays=new Date(calYear,calMonth,0).getDate();
+ const tStr=todayStr();
+ const dows=["日","一","二","三","四","五","六"];
+ let cells=dows.map(d=>`<div class="cal-dow">${d}</div>`).join("");
+ for(let i=startDow-1;i>=0;i--){
+  const day=prevDays-i;
+  const m=calMonth===0?12:calMonth, y=calMonth===0?calYear-1:calYear;
+  const ds=`${y}-${pad2(m)}-${pad2(day)}`;
+  const has=getEventsForDate(ds).length>0;
+  cells+=`<div class="cal-day other${has?" has-ev":""}" data-d="${ds}">${day}</div>`;
+ }
+ for(let day=1;day<=daysInMonth;day++){
+  const ds=`${calYear}-${pad2(calMonth+1)}-${pad2(day)}`;
+  const cls=["cal-day"];
+  if(ds===tStr) cls.push("today");
+  if(ds===calSelected) cls.push("sel");
+  if(getEventsForDate(ds).length>0) cls.push("has-ev");
+  cells+=`<div class="${cls.join(" ")}" data-d="${ds}">${day}</div>`;
+ }
+ const rem=(7-((startDow+daysInMonth)%7))%7;
+ for(let day=1;day<=rem;day++){
+  const m=calMonth+2>12?1:calMonth+2, y=calMonth+2>12?calYear+1:calYear;
+  const ds=`${y}-${pad2(m)}-${pad2(day)}`;
+  const has=getEventsForDate(ds).length>0;
+  cells+=`<div class="cal-day other${has?" has-ev":""}" data-d="${ds}">${day}</div>`;
+ }
+ const dayEvents=q
+  ? (S.events||[]).filter(ev=>(ev.title+" "+(ev.location||"")+" "+(ev.desc||"")).toLowerCase().includes(q))
+  : getEventsForDate(calSelected);
+ p.innerHTML=`
+  <div class="cal-hdr">
+   <button type="button" id="calPrev">◀</button>
+   <b>${calYear}/${calMonth+1}</b>
+   <button type="button" id="calToday">今</button>
+   <button type="button" id="calNext">▶</button>
+  </div>
+  <div class="cal-grid">${cells}</div>
+  <div class="row-in" style="margin-top:2px">
+   <button type="button" id="calNewEv" style="width:100%">＋ 新增活動 (${calSelected})</button>
+  </div>
+  <div style="font-size:12px;color:var(--mu)">${q?`搜尋符合活動（${dayEvents.length}）`:`📅 ${calSelected}（${dayEvents.length}）`}</div>
+  <div class="ev-list">${dayEvents.map(ev=>`
+   <div class="ev-item" data-evopen="${ev.id}" style="cursor:pointer;border-left:4px solid ${ev.color||"var(--ac)"}">
+    <div style="flex:1;min-width:0">
+     <div style="font-weight:bold;overflow-wrap:anywhere">${q?hiText(esc(ev.title),searchQ.trim()):esc(ev.title)}</div>
+     <div style="font-size:11px;color:var(--mu)">${ev.allDay?"全天":esc((ev.startTime||"")+"-"+(ev.endTime||""))}${ev.repeat&&ev.repeat!=="none"?" · 循環":""}${ev.location?" · "+esc(ev.location):""}</div>
+    </div>
+   </div>`).join("")||`<div style="font-size:12px;color:var(--mu)">尚無活動</div>`}</div>`;
+ $("#calPrev").onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCal();renderMainCal()};
+ $("#calNext").onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCal();renderMainCal()};
+ $("#calToday").onclick=()=>{const d=new Date();calYear=d.getFullYear();calMonth=d.getMonth();calSelected=todayStr();renderCal();renderMainCal()};
+ $("#calNewEv").onclick=()=>openEventModal(null,calSelected);
+ p.querySelectorAll(".cal-day").forEach(el=>el.onclick=()=>{calSelected=el.dataset.d;const dt=parseDateStr(calSelected);calYear=dt.getFullYear();calMonth=dt.getMonth();renderCal();renderMainCal()});
+ p.querySelectorAll("[data-evopen]").forEach(el=>el.onclick=()=>{
+  const ev=(S.events||[]).find(x=>x.id===el.dataset.evopen);if(ev)openEventModal(ev);
+ });
+}
+
+function renderMainCal(){
+ const D=$("#doc");
+ const tStr=todayStr();
+ const dows=["日","一","二","三","四","五","六"];
+ const header=`<div class="gcal-top">
+  <b>📅 ${calYear} 年 ${calMonth+1} 月</b>
+  <button type="button" id="gcPrev">◀</button>
+  <button type="button" id="gcToday">今天</button>
+  <button type="button" id="gcNext">▶</button>
+  <span class="mode-grp">
+   <button type="button" data-cv="month" class="${calView==="month"?"on":""}">月</button>
+   <button type="button" data-cv="week" class="${calView==="week"?"on":""}">週</button>
+   <button type="button" data-cv="agenda" class="${calView==="agenda"?"on":""}">議程</button>
+  </span>
+  <button type="button" id="gcAdd" style="background:var(--ac);color:var(--tt);border:0">＋活動</button>
+ </div>`;
+ let body="";
+ if(calView==="month"){
+  const first=new Date(calYear,calMonth,1);
+  const startDow=first.getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const prevDays=new Date(calYear,calMonth,0).getDate();
+  let grid=dows.map(d=>`<div class="gcal-dow">${d}</div>`).join("");
+  const addCell=(ds,num,isOther)=>{
+   const evs=getEventsForDate(ds);
+   const cls=["gcal-cell"];if(isOther)cls.push("other");if(ds===tStr)cls.push("today");if(ds===calSelected)cls.push("sel");
+   grid+=`<div class="${cls.join(" ")}" data-gcday="${ds}"><div class="gcal-num">${num}</div>`+
+    evs.slice(0,4).map(ev=>`<div class="gcal-ev" data-gcev="${ev.id}" style="background:${ev.color||"#2f6f5e"}" title="${esc(ev.title)}">${ev.allDay?"":esc((ev.startTime||"")+" ")}${esc(ev.title)}</div>`).join("")+
+    (evs.length>4?`<div style="font-size:10px;color:var(--mu)">+${evs.length-4} 筆…</div>`:"")+`</div>`;
+  };
+  for(let i=startDow-1;i>=0;i--){
+   const day=prevDays-i;const m=calMonth===0?12:calMonth,y=calMonth===0?calYear-1:calYear;
+   addCell(`${y}-${pad2(m)}-${pad2(day)}`,day,true);
+  }
+  for(let day=1;day<=daysInMonth;day++) addCell(`${calYear}-${pad2(calMonth+1)}-${pad2(day)}`,day,false);
+  const rem=(7-((startDow+daysInMonth)%7))%7;
+  for(let day=1;day<=rem;day++){
+   const m=calMonth+2>12?1:calMonth+2,y=calMonth+2>12?calYear+1:calYear;
+   addCell(`${y}-${pad2(m)}-${pad2(day)}`,day,true);
+  }
+  body=`<div class="gcal-grid">${grid}</div>`;
+ }else if(calView==="week"){
+  const selDt=parseDateStr(calSelected);
+  const sunday=new Date(selDt);sunday.setDate(selDt.getDate()-selDt.getDay());
+  let grid=dows.map(d=>`<div class="gcal-dow">${d}</div>`).join("");
+  for(let i=0;i<7;i++){
+   const cur=new Date(sunday);cur.setDate(sunday.getDate()+i);
+   const ds=fmtDateObj(cur);
+   const evs=getEventsForDate(ds);
+   const cls=["gcal-cell"];if(ds===tStr)cls.push("today");if(ds===calSelected)cls.push("sel");
+   grid+=`<div class="${cls.join(" ")}" data-gcday="${ds}"><div class="gcal-num">${cur.getMonth()+1}/${cur.getDate()}</div>`+
+    evs.map(ev=>`<div class="gcal-ev" data-gcev="${ev.id}" style="background:${ev.color||"#2f6f5e"};white-space:normal"><b>${ev.allDay?"全天":esc(ev.startTime||"")}</b> ${esc(ev.title)}${ev.location?`<div style="opacity:.85">📍${esc(ev.location)}</div>`:""}</div>`).join("")+`</div>`;
+  }
+  body=`<div class="gcal-week">${grid}</div>`;
+ }else{
+  const start=new Date(calYear,calMonth,1);
+  const items=[];
+  for(let i=0;i<31;i++){
+   const cur=new Date(start);cur.setDate(start.getDate()+i);
+   if(cur.getMonth()!==calMonth) break;
+   const ds=fmtDateObj(cur);
+   const evs=getEventsForDate(ds);
+   if(evs.length) items.push({ds,evs});
+  }
+  body=`<div class="gcal-agenda">`+(items.length?items.map(it=>`
+   <div class="gcal-agenda-day"><h4>${it.ds}</h4>`+
+   it.evs.map(ev=>`<div class="ev-item" data-gcev="${ev.id}" style="cursor:pointer;margin-bottom:4px;border-left:4px solid ${ev.color||"#2f6f5e"}">
+    <div style="flex:1"><b>${esc(ev.title)}</b> <span style="font-size:12px;color:var(--mu)">${ev.allDay?"全天":esc((ev.startTime||"")+"-"+(ev.endTime||""))}${ev.location?" · 📍"+esc(ev.location):""}</span>${ev.desc?`<div style="font-size:12px;color:var(--mu)">${esc(ev.desc)}</div>`:""}</div>
+   </div>`).join("")+`</div>`).join(""):`<div class="empty" style="margin-top:40px">本月尚無活動，按「＋活動」新增</div>`)+`</div>`;
+ }
+ D.innerHTML=`<div class="gcal-wrap">${header}${body}</div>`;
+ $("#gcPrev").onclick=()=>{calMonth--;if(calMonth<0){calMonth=11;calYear--}renderCal();renderMainCal()};
+ $("#gcNext").onclick=()=>{calMonth++;if(calMonth>11){calMonth=0;calYear++}renderCal();renderMainCal()};
+ $("#gcToday").onclick=()=>{const d=new Date();calYear=d.getFullYear();calMonth=d.getMonth();calSelected=todayStr();renderCal();renderMainCal()};
+ $("#gcAdd").onclick=()=>openEventModal(null,calSelected);
+ D.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{calView=b.dataset.cv;renderMainCal()});
+ D.querySelectorAll("[data-gcday]").forEach(el=>el.onclick=e=>{
+  if(e.target.closest("[data-gcev]")) return;
+  calSelected=el.dataset.gcday;renderCal();renderMainCal();
+ });
+ D.querySelectorAll("[data-gcev]").forEach(el=>el.onclick=e=>{
+  e.stopPropagation();
+  const ev=(S.events||[]).find(x=>x.id===el.dataset.gcev);if(ev)openEventModal(ev);
+ });
+}
+
+const PRIO_MAP={high:{lbl:"高",cls:"prio-high"},mid:{lbl:"中",cls:"prio-mid"},low:{lbl:"低",cls:"prio-low"}};
+const ST_MAP={todo:{lbl:"未開始",cls:"st-todo"},doing:{lbl:"進行中",cls:"st-doing"},done:{lbl:"已完成",cls:"st-done"}};
+function getTodoStatus(t){
+ if(t.status && ST_MAP[t.status]) return t.status;
+ return t.done?"done":"todo";
+}
+function getTodoPrio(t){
+ return (t.priority && PRIO_MAP[t.priority])?t.priority:"mid";
+}
+
+function renderTodos(){
+ const p=$("#panel-todo");
+ const q=searchQ.trim().toLowerCase();
+ const allTodos=S.todos||[];
+ let todos=allTodos.slice();
+ if(todoFilterStatus!=="all") todos=todos.filter(t=>getTodoStatus(t)===todoFilterStatus);
+ if(todoFilterPrio!=="all") todos=todos.filter(t=>getTodoPrio(t)===todoFilterPrio);
+ if(activeTag) todos=todos.filter(t=>getDocTags(t).includes(activeTag));
+ if(q) todos=todos.filter(t=>(t.text+" "+(t.content||"")+" "+(t.notes||"")+" "+getDocTags(t).join(" ")).toLowerCase().includes(q));
+ const doneCnt=allTodos.filter(t=>getTodoStatus(t)==="done").length;
+ if(activeTodoId && !todos.some(x=>x.id===activeTodoId) && todos.length) activeTodoId=todos[0].id;
+ if(!activeTodoId && todos.length) activeTodoId=todos[0].id;
+ p.innerHTML=`
+  <div style="font-size:12px;color:var(--mu)">✅ 待辦事項（${doneCnt}/${allTodos.length} 已完成）</div>
+  <div class="row-in">
+   <input type="text" id="todoIn" placeholder="新增待辦事項…">
+   <button type="button" id="todoAdd">＋</button>
+  </div>
+  <div class="filter-row">
+   <select id="tdFilterSt" title="篩選狀態">
+    <option value="all" ${todoFilterStatus==="all"?"selected":""}>全部狀態</option>
+    <option value="todo" ${todoFilterStatus==="todo"?"selected":""}>未開始</option>
+    <option value="doing" ${todoFilterStatus==="doing"?"selected":""}>進行中</option>
+    <option value="done" ${todoFilterStatus==="done"?"selected":""}>已完成</option>
+   </select>
+   <select id="tdFilterPr" title="篩選優先順序">
+    <option value="all" ${todoFilterPrio==="all"?"selected":""}>全部優先級</option>
+    <option value="high" ${todoFilterPrio==="high"?"selected":""}>高優先</option>
+    <option value="mid" ${todoFilterPrio==="mid"?"selected":""}>中優先</option>
+    <option value="low" ${todoFilterPrio==="low"?"selected":""}>低優先</option>
+   </select>
+  </div>
+  <div class="todo-list">${todos.map(t=>{
+   const st=getTodoStatus(t), pr=getTodoPrio(t);
+   const tags=getDocTags(t);
+   return `<div class="todo-item todo-card${st==="done"?" done":""}${t.id===activeTodoId?" sel":""}" data-tid="${t.id}" style="flex-direction:column;align-items:stretch;gap:4px">
+    <div style="display:flex;align-items:center;gap:6px">
+     <input type="checkbox" data-tchk="${t.id}" ${st==="done"?"checked":""}>
+     <span style="flex:1">${q?hiText(esc(t.text),searchQ.trim()):esc(t.text)}</span>
+     <button type="button" class="mini-btn" data-tdel="${t.id}" title="刪除">✕</button>
+    </div>
+    <div class="todo-card-meta">
+     <span class="badge ${PRIO_MAP[pr].cls}">${PRIO_MAP[pr].lbl}</span>
+     <span class="badge ${ST_MAP[st].cls}">${ST_MAP[st].lbl}</span>
+     ${tags.slice(0,2).map(tg=>`<span style="color:var(--ac)">#${esc(tg)}</span>`).join("")}
+    </div>
+   </div>`;
+  }).join("")||`<div style="font-size:12px;color:var(--mu)">${q||todoFilterStatus!=="all"||todoFilterPrio!=="all"||activeTag?"找不到符合條件的待辦事項":"目前沒有待辦事項"}</div>`}</div>`;
+ $("#tdFilterSt").onchange=e=>{todoFilterStatus=e.target.value;renderTodos();renderTodoDoc()};
+ $("#tdFilterPr").onchange=e=>{todoFilterPrio=e.target.value;renderTodos();renderTodoDoc()};
+ const addT=()=>{
+  const v=$("#todoIn").value.trim();if(!v)return;
+  snapshot();
+  const item={id:uid(),text:v,done:false,status:"todo",priority:"mid",tags:[],createdAt:todayStr(),content:`# ${v}\n\n`,notes:""};
+  S.todos.unshift(item);activeTodoId=item.id;
+  save();renderTagBar();renderTodos();renderTodoDoc();toast("已新增待辦");
+ };
+ $("#todoAdd").onclick=addT;
+ $("#todoIn").onkeydown=e=>{if(e.key==="Enter")addT()};
+ p.querySelectorAll("[data-tchk]").forEach(c=>c.onclick=e=>{
+  e.stopPropagation();
+  snapshot();const item=S.todos.find(x=>x.id===c.dataset.tchk);
+  if(item){item.done=c.checked;item.status=c.checked?"done":"todo";save();renderTodos();renderTodoDoc()}
+ });
+ p.querySelectorAll("[data-tdel]").forEach(b=>b.onclick=e=>{
+  e.stopPropagation();
+  snapshot();S.todos=S.todos.filter(x=>x.id!==b.dataset.tdel);
+  if(activeTodoId===b.dataset.tdel) activeTodoId=(S.todos[0]||{}).id||null;
+  save();renderTagBar();renderTodos();renderTodoDoc();toast("已刪除待辦");
+ });
+ p.querySelectorAll("[data-tid]").forEach(el=>el.onclick=()=>{
+  activeTodoId=el.dataset.tid;renderTodos();renderTodoDoc();
+  if(innerWidth<800)setLeft(false);
+ });
+}
+
+function renderUnifiedMdEditor(item,titlePrefix,modeObj,onSave,onDelete,extraHeader="",tagSupport=true){
+ const D=$("#doc"), kw=searchQ.trim();
+ const content=item.content||"";
+ const cRes=mdWithToc(content,kw,"ue");
+ const quickBar=`<div class="quick-md" id="qu">`+
+  QUICK_SNIPPETS.map((q,i)=>`<button type="button" data-q="${i}">${q.lbl}</button>`).join("")+
+  `<button type="button" id="uImg" title="從本機選圖並壓縮為 Base64 離線插入">傳圖</button>`+
+  `<button type="button" id="uAll">全選</button>`+
+  `<button type="button" id="uCopy">複製</button>`+
+  `<button type="button" id="uPaste">貼上</button>`+
+  `</div>`;
+ const tagsStr=Array.isArray(item.tags)?item.tags.join(", "):"";
+ const tagRow=tagSupport?`<div class="doc-tags">🏷 標籤：<input type="text" id="u-tags-in" value="${esc(tagsStr)}" placeholder="以逗號分隔，如：工作, 重要"></div>`:"";
+ const cHtml=modeObj.c==="view"
+  ? `${renderTocHtml(cRes.toc)}<div class="md" id="pU">${cRes.html||"<p style='color:var(--mu)'>尚無內容，按「編輯」或「雙欄」開始撰寫。</p>"}</div>`
+  : modeObj.c==="split"
+  ? `${quickBar}<div class="split-wrap"><textarea id="tU">${esc(content)}</textarea><div class="md" id="pU">${cRes.html}</div></div>`
+  : `${quickBar}<textarea id="tU">${esc(content)}</textarea>`;
+ D.innerHTML=`<div class="bar"><b>${titlePrefix} <span class="meta-txt">(${content.length} 字)</span></b>
+  ${extraHeader}
+  ${modeObj.c!=="view"?`<button type="button" class="btn-undo" title="上一步 (Ctrl+Z)">↶</button><button type="button" class="btn-redo" title="下一步 (Ctrl+Y)">↷</button>`:""}
+  <span class="mode-grp">
+   <button type="button" data-um="view" class="${modeObj.c==="view"?"on":""}">預覽</button>
+   <button type="button" data-um="split" class="${modeObj.c==="split"?"on":""}">雙欄</button>
+   <button type="button" data-um="edit" class="${modeObj.c==="edit"?"on":""}">編輯</button>
+  </span>
+  <button type="button" id="uExpMd" title="匯出 .md">匯出.md</button>
+  <button type="button" id="uDel">刪除</button>
+ </div>${tagRow}${cHtml}`;
+ bindTocClicks(D);
+ bindPreviewInteractions($("#pU"));
+ if($("#u-tags-in"))$("#u-tags-in").onchange=e=>{
+  snapshot();
+  item.tags=e.target.value.split(/[,，]/).map(s=>s.trim().replace(/^#/,"")).filter(Boolean);
+  save();renderTagBar();onSave(false);toast("已更新標籤");
+ };
+ D.querySelectorAll("[data-um]").forEach(b=>b.onclick=()=>{modeObj.c=b.dataset.um;onSave(true)});
+ D.querySelectorAll(".btn-undo").forEach(b=>b.onclick=doUndo);
+ D.querySelectorAll(".btn-redo").forEach(b=>b.onclick=doRedo);
+ updateUndoBtns();
+ $("#uExpMd").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([item.content||""],{type:"text/markdown;charset=utf-8"}));
+  a.download=((item.name||item.text||item.date||"note").replace(/[\\/:*?"<>|]/g,"_"))+".md";
+  a.click();toast("已匯出 .md");
+ };
+ $("#uDel").onclick=onDelete;
+ if($("#tU")){
+  const ta=$("#tU");
+  ta.onfocus=()=>snapshot();
+  ta.oninput=e=>{
+   item.content=e.target.value;save();pushTypingSnapshot();
+   if($("#pU")){
+    const res=mdWithToc(item.content,kw,"ue");
+    $("#pU").innerHTML=res.html;
+    bindPreviewInteractions($("#pU"));
+   }
+   onSave(false);
+  };
+  $("#qu").onclick=e=>{const b=e.target.closest("[data-q]");if(b)applySnippet(ta,QUICK_SNIPPETS[+b.dataset.q])};
+  bindEditActions("u",ta,()=>item.content||"");
+  if(modeObj.c==="split") bindSyncScroll(ta,$("#pU"));
+ }
+}
+
+function renderTodoDoc(){
+ const t=(S.todos||[]).find(x=>x.id===activeTodoId);
+ if(!t){$("#doc").innerHTML='<div class="empty">請從左側選擇待辦事項，或新增一筆。</div>';return}
+ const st=getTodoStatus(t), pr=getTodoPrio(t);
+ const extra=`<select id="tdTopPr" title="優先順序" style="padding:2px 6px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);font-size:12px">
+   <option value="high" ${pr==="high"?"selected":""}>優先：高</option>
+   <option value="mid" ${pr==="mid"?"selected":""}>優先：中</option>
+   <option value="low" ${pr==="low"?"selected":""}>優先：低</option>
+  </select>
+  <select id="tdTopSt" title="執行狀態" style="padding:2px 6px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);font-size:12px">
+   <option value="todo" ${st==="todo"?"selected":""}>未開始</option>
+   <option value="doing" ${st==="doing"?"selected":""}>進行中</option>
+   <option value="done" ${st==="done"?"selected":""}>已完成</option>
+  </select>`;
+ renderUnifiedMdEditor(
+  t,
+  `${st==="done"?"☑":st==="doing"?"⏳":"☐"} ${esc(t.text)}`,
+  todoEdMode,
+  (rerender)=>{renderTodos();if(rerender)renderTodoDoc()},
+  ()=>{
+   if(!confirm("確定刪除此待辦事項？"))return;
+   snapshot();S.todos=S.todos.filter(x=>x.id!==t.id);
+   activeTodoId=(S.todos[0]||{}).id||null;
+   save();renderTagBar();renderTodos();renderTodoDoc();toast("已刪除待辦");
+  },
+  extra,
+  true
+ );
+ if($("#tdTopPr"))$("#tdTopPr").onchange=e=>{snapshot();t.priority=e.target.value;save();renderTodos();renderTodoDoc()};
+ if($("#tdTopSt"))$("#tdTopSt").onchange=e=>{snapshot();t.status=e.target.value;t.done=(t.status==="done");save();renderTodos();renderTodoDoc()};
+}
+
+function renderDiaryList(){
+ const p=$("#panel-diary");
+ const q=searchQ.trim().toLowerCase();
+ let list=(S.diaries||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+ if(activeTag) list=list.filter(d=>getDocTags(d).includes(activeTag));
+ if(q) list=list.filter(d=>((d.date||"")+" "+(d.content||"")+" "+getDocTags(d).join(" ")).toLowerCase().includes(q));
+ if(!activeDiaryId && list.length) activeDiaryId=list[0].id;
+ p.innerHTML=`
+  <div class="row-in">
+   <input type="date" id="diaryDate" value="${todayStr()}">
+   <button type="button" id="diaryAdd">＋日記</button>
+  </div>
+  <div class="diary-list">${list.map(d=>{
+   const tags=getDocTags(d);
+   return `<div class="diary-item${d.id===activeDiaryId?" sel":""}" data-did="${d.id}">
+    <div class="d-meta">📓 ${esc(d.date||"")} ${tags.slice(0,2).map(tg=>`<span style="color:var(--ac)">#${esc(tg)}</span>`).join(" ")}</div>
+    <div class="d-prev">${q?hiText(esc((d.content||"").replace(/[#*`>\n]+/g," ").trim()||"（空白日記）"),searchQ.trim()):esc((d.content||"").replace(/[#*`>\n]+/g," ").trim()||"（空白日記）")}</div>
+   </div>`;
+  }).join("")||`<div style="font-size:12px;color:var(--mu)">${q||activeTag?"找不到符合的日記":"尚無日記，按「＋日記」建立"}</div>`}</div>`;
+ $("#diaryAdd").onclick=()=>{
+  const dt=$("#diaryDate").value||todayStr();
+  snapshot();
+  const existing=(S.diaries||[]).find(x=>x.date===dt);
+  if(existing){activeDiaryId=existing.id;save();renderDiaryList();renderDiaryDoc();toast("已開啟該日日記");return}
+  const item={id:uid(),date:dt,tags:[],content:`# ${dt} 日記\n\n`};
+  S.diaries.push(item);activeDiaryId=item.id;
+  save();renderTagBar();renderDiaryList();renderDiaryDoc();
+  if(innerWidth<800)setLeft(false);
+  toast("已建立日記");
+ };
+ p.querySelectorAll("[data-did]").forEach(el=>el.onclick=()=>{
+  activeDiaryId=el.dataset.did;renderDiaryList();renderDiaryDoc();
+  if(innerWidth<800)setLeft(false);
+ });
+}
+
+function renderDiaryDoc(){
+ const d=(S.diaries||[]).find(x=>x.id===activeDiaryId);
+ if(!d){$("#doc").innerHTML='<div class="empty">請從左側選擇日期或按「＋日記」建立。</div>';return}
+ renderUnifiedMdEditor(
+  d,
+  `📓 ${esc(d.date)} 日記`,
+  diaryEdMode,
+  (rerender)=>{renderDiaryList();if(rerender)renderDiaryDoc()},
+  ()=>{
+   if(!confirm("確定刪除「"+d.date+"」日記？"))return;
+   snapshot();S.diaries=S.diaries.filter(x=>x.id!==d.id);
+   activeDiaryId=(S.diaries[0]||{}).id||null;
+   save();renderTagBar();renderDiaryList();renderDiaryDoc();toast("已刪除日記");
+  },
+  "",
+  true
+ );
+}
+
+/* ---- Tree-structured Contacts Module ---- */
+function findContact(id,arr=S.contacts,par=null){
+ for(const n of (arr||[])){
+  if(n.id===id) return{n,arr,par};
+  if(n.kids){const r=findContact(id,n.kids,n);if(r)return r}
+ }
+ return null;
+}
+function contactContainer(){
+ const r=findContact(activeContactId);
+ if(!r) return S.contacts;
+ return r.n.type==="folder"?r.n.kids:r.arr;
+}
+function hasContactMatch(n,q){
+ if(!q) return true;
+ const ql=q.toLowerCase();
+ if((n.name||"").toLowerCase().includes(ql)) return true;
+ if(n.type==="contact"){
+  return [n.nickname,n.phone,n.email,n.company,n.title,n.address,n.birthday,n.note].some(v=>(v||"").toLowerCase().includes(ql));
+ }
+ if(n.kids) return n.kids.some(k=>hasContactMatch(k,q));
+ return false;
+}
+function renderContactTree(){
+ const q=searchQ.trim();
+ const hiName=nm=>q?hiText(esc(nm),q):esc(nm);
+ const h=(arr)=>(arr||[]).map(n=>{
+  if(q && !hasContactMatch(n,q)) return "";
+  const sel=n.id===activeContactId?" sel":"";
+  const open=q?true:n.open;
+  if(n.type==="folder"){
+   return `<div class="n${sel}" data-cid="${n.id}"><span class="nm">${open?"📂":"📁"} ${hiName(n.name)}</span></div>`+(open?`<div class="kids">${h(n.kids)}</div>`:"");
+  }
+  const dispName=n.nickname?`${n.name} (${n.nickname})`:n.name;
+  return `<div class="n${sel}" data-cid="${n.id}"><span class="nm">👤 ${hiName(dispName)}</span></div>`;
+ }).join("");
+ $("#c-tree").innerHTML=h(S.contacts)||`<div class="empty" style="margin-top:20px">${q?"找不到符合的聯絡人":"尚無聯絡人，請按＋群組或＋聯絡人"}</div>`;
+ $("#c-tree").querySelectorAll("[data-cid]").forEach(el=>el.onclick=()=>{
+  const r=findContact(el.dataset.cid);if(!r)return;
+  activeContactId=el.dataset.cid;
+  if(r.n.type==="folder") r.n.open=!r.n.open;
+  else if(innerWidth<800) setLeft(false);
+  save();renderContactTree();renderContactDoc();
+ });
+}
+$("#c-tools").onclick=e=>{
+ const a=e.target.dataset.ca;if(!a)return;
+ if(a==="addF"||a==="addC"){
+  const nm=prompt(a==="addF"?"群組名稱（如：家人、同事）":"聯絡人姓名");if(!nm)return;
+  snapshot();
+  const n=a==="addF"
+   ? {id:uid(),type:"folder",name:nm,open:true,kids:[]}
+   : {id:uid(),type:"contact",name:nm,nickname:"",phone:"",email:"",company:"",title:"",address:"",birthday:"",note:""};
+  const r=findContact(activeContactId);if(r&&r.n.type==="folder")r.n.open=true;
+  contactContainer().push(n);activeContactId=n.id;
+  save();renderContactTree();renderContactDoc();
+ }else{
+  const r=findContact(activeContactId);if(!r)return toast("請先選取群組或聯絡人");
+  if(a==="ren"){
+   const nm=prompt("新名稱",r.n.name);if(!nm)return;
+   snapshot();r.n.name=nm;save();renderContactTree();renderContactDoc();
+  }else if(a==="del"){
+   if(!confirm("確定刪除「"+r.n.name+"」"+(r.n.kids?"（含子項目）":"")+"？"))return;
+   snapshot();r.arr.splice(r.arr.indexOf(r.n),1);activeContactId=null;
+   save();renderContactTree();renderContactDoc();toast("已刪除");
+  }
+ }
+};
+function renderContactDoc(){
+ const D=$("#doc");
+ const r=findContact(activeContactId);
+ if(!r||r.n.type!=="contact"){D.innerHTML='<div class="empty">請從左側通訊錄選擇聯絡人，或按「＋聯絡人」新增。</div>';return}
+ const c=r.n;
+ D.innerHTML=`<div class="bar"><b>👤 ${esc(c.name)}</b>
+  <button type="button" id="cDel">刪除聯絡人</button>
+ </div>
+ <div class="contact-grid">
+  <div class="contact-field"><label>姓名</label><input id="cfName" value="${esc(c.name||"")}"></div>
+  <div class="contact-field"><label>暱稱</label><input id="cfNick" value="${esc(c.nickname||"")}" placeholder="例如：小華"></div>
+  <div class="contact-field"><label>電話</label><input id="cfPhone" value="${esc(c.phone||"")}" placeholder="例如：0912-345-678"></div>
+  <div class="contact-field"><label>Email</label><input id="cfEmail" value="${esc(c.email||"")}" placeholder="example@mail.com"></div>
+  <div class="contact-field"><label>公司／單位</label><input id="cfComp" value="${esc(c.company||"")}"></div>
+  <div class="contact-field"><label>職稱／關係</label><input id="cfTitle" value="${esc(c.title||"")}"></div>
+  <div class="contact-field"><label>生日</label><input type="date" id="cfBday" value="${esc(c.birthday||"")}"></div>
+  <div class="contact-field" style="grid-column:1/-1"><label>地址</label><input id="cfAddr" value="${esc(c.address||"")}"></div>
+ </div>
+ <div style="font-size:13px;color:var(--mu);margin-bottom:4px">備註：</div>
+ <textarea id="cfNote" style="min-height:180px" placeholder="記錄聯絡細節或備註…">${esc(c.note||"")}</textarea>`;
+ const bind=(id,key)=>{
+  $(id).onfocus=()=>snapshot();
+  $(id).oninput=e=>{c[key]=e.target.value;save();pushTypingSnapshot();if(key==="name")renderContactTree()};
+ };
+ bind("#cfName","name");
+ $("#cfNick").onfocus=()=>snapshot();
+ $("#cfNick").oninput=e=>{c.nickname=e.target.value;save();pushTypingSnapshot();renderContactTree()};
+ bind("#cfPhone","phone");bind("#cfEmail","email");
+ bind("#cfComp","company");bind("#cfTitle","title");bind("#cfBday","birthday");
+ bind("#cfAddr","address");bind("#cfNote","note");
+ $("#cDel").onclick=()=>{
+  if(!confirm("確定刪除聯絡人「"+c.name+"」？"))return;
+  snapshot();r.arr.splice(r.arr.indexOf(c),1);activeContactId=null;
+  save();renderContactTree();renderContactDoc();toast("已刪除聯絡人");
+ };
+}
+
+const origRenderDoc=renderDoc;
+renderDoc=function(){
+ if(activeLeftTab==="cal"){renderMainCal();return}
+ if(activeLeftTab==="todo"){renderTodoDoc();return}
+ if(activeLeftTab==="diary"){renderDiaryDoc();return}
+ if(activeLeftTab==="contact"){renderContactDoc();return}
+ origRenderDoc();
+};
+
+function flattenContacts(arr=S.contacts,out=[]){
+ for(const n of (arr||[])){
+  if(n.type==="contact") out.push(n);
+  if(n.kids) flattenContacts(n.kids,out);
+ }
+ return out;
+}
+
+/* Cross-module full-text search results appended in left tree panel */
+const origRenderTree=renderTree;
+renderTree=function(){
+ origRenderTree();
+ const q=searchQ.trim();
+ if(!q) return;
+ const ql=q.toLowerCase();
+ const evHits=(S.events||[]).filter(ev=>(ev.title+" "+(ev.location||"")+" "+(ev.desc||"")).toLowerCase().includes(ql));
+ const tdHits=(S.todos||[]).filter(t=>(t.text+" "+(t.content||"")+" "+getDocTags(t).join(" ")).toLowerCase().includes(ql));
+ const drHits=(S.diaries||[]).filter(d=>((d.date||"")+" "+(d.content||"")+" "+getDocTags(d).join(" ")).toLowerCase().includes(ql));
+ const ctHits=flattenContacts().filter(c=>hasContactMatch(c,q));
+ if(!evHits.length && !tdHits.length && !drHits.length && !ctHits.length) return;
+ let extra="";
+ if(evHits.length){
+  extra+=`<div class="search-sec">📅 行事曆 (${evHits.length})</div>`+evHits.map(ev=>`<div class="n" data-searev="${ev.id}"><span class="nm">${hiText(esc(ev.date+" "+ev.title),q)}</span></div>`).join("");
+ }
+ if(tdHits.length){
+  extra+=`<div class="search-sec">✅ 待辦事項 (${tdHits.length})</div>`+tdHits.map(t=>`<div class="n" data-seatd="${t.id}"><span class="nm">${getTodoStatus(t)==="done"?"☑":"☐"} ${hiText(esc(t.text),q)}</span></div>`).join("");
+ }
+ if(drHits.length){
+  extra+=`<div class="search-sec">📓 日記 (${drHits.length})</div>`+drHits.map(d=>`<div class="n" data-seadr="${d.id}"><span class="nm">${hiText(esc(d.date),q)}</span></div>`).join("");
+ }
+ if(ctHits.length){
+  extra+=`<div class="search-sec">👥 通訊錄 (${ctHits.length})</div>`+ctHits.map(c=>`<div class="n" data-seact="${c.id}"><span class="nm">👤 ${hiText(esc(c.name),q)}</span></div>`).join("");
+ }
+ $("#tree").insertAdjacentHTML("beforeend",extra);
+ $("#tree").querySelectorAll("[data-searev]").forEach(el=>el.onclick=e=>{
+  e.stopPropagation();
+  const ev=(S.events||[]).find(x=>x.id===el.dataset.searev);if(!ev)return;
+  calSelected=ev.date;const dt=parseDateStr(ev.date);calYear=dt.getFullYear();calMonth=dt.getMonth();
+  switchLeftTab("cal");openEventModal(ev);
+ });
+ $("#tree").querySelectorAll("[data-seatd]").forEach(el=>el.onclick=e=>{
+  e.stopPropagation();activeTodoId=el.dataset.seatd;switchLeftTab("todo");
+ });
+ $("#tree").querySelectorAll("[data-seadr]").forEach(el=>el.onclick=e=>{
+  e.stopPropagation();activeDiaryId=el.dataset.seadr;switchLeftTab("diary");
+ });
+ $("#tree").querySelectorAll("[data-seact]").forEach(el=>el.onclick=e=>{
+  e.stopPropagation();activeContactId=el.dataset.seact;switchLeftTab("contact");
+ });
+};
+
+/* ---- Left panel ---- */
+function setLeft(show){$("#left").classList.toggle("hide",!show);$("#edge").textContent=show?"◀":"▶"}
+$("#edge").onclick=()=>setLeft($("#left").classList.contains("hide"));
+$("#main").addEventListener("pointerdown",()=>setLeft(false));
+
+/* ---- Modal ---- */
+function modal(html){$("#box").innerHTML=html;$("#modal").classList.add("on")}
+$("#modal").onclick=e=>{if(e.target.id==="modal"||e.target.dataset.close)$("#modal").classList.remove("on")};
+let gEdit=false;
+function globalNote(){
+ modal(`<div class="bar"><b>🗒 記事</b>${gEdit?`<button type="button" class="btn-undo" id="gUndo" title="上一步">↶</button><button type="button" class="btn-redo" id="gRedo" title="下一步">↷</button>`:""}<button id="gE">${gEdit?"預覽":"編輯"}</button><button data-close="1">關閉</button></div>`+
+ (gEdit?`<textarea id="gT" style="min-height:300px">${esc(S.globalNote)}</textarea>`:`<div class="md" id="pG">${md(S.globalNote,searchQ.trim())}</div>`));
+ bindPreviewInteractions($("#pG"));
+ if($("#gUndo"))$("#gUndo").onclick=()=>{doUndo();globalNote()};
+ if($("#gRedo"))$("#gRedo").onclick=()=>{doRedo();globalNote()};
+ updateUndoBtns();
+ $("#gE").onclick=()=>{gEdit=!gEdit;globalNote()};
+ if($("#gT")){
+  $("#gT").onfocus=()=>snapshot();
+  $("#gT").oninput=e=>{S.globalNote=e.target.value;save();pushTypingSnapshot()};
+ }
+}
+$("#bGlobal").onclick=()=>{globalNote()};
+
+/* ---- Help & Click-to-Copy Markdown Reference ---- */
+const MD_REF=[
+ {lbl:"標題 H1～H4",sym:"# 大標題\n## 中標題\n### 小標題\n#### 四級標題",desc:"井號越多標題越小，自動生成文章大綱（TOC）。"},
+ {lbl:"雙向連結",sym:"[[文章名稱]]",desc:"點擊跳轉至該文章；若不存在可一鍵建立新文章。"},
+ {lbl:"內文標籤",sym:"#標籤名稱",desc:"自動彙整至左欄標籤列，點擊即可篩選。"},
+ {lbl:"粗體／斜體／粗斜體",sym:"**粗體** *斜體* ***粗斜體***",desc:"反白選字後點按鈕可直接包住套用。"},
+ {lbl:"刪除線／螢光筆",sym:"~~刪除線~~ ==螢光筆標記==",desc:"雙波浪線刪除、雙等號醒目高亮。"},
+ {lbl:"上標／下標",sym:"X^2^  H~2~O",desc:"^上標^ 與 ~下標~，適合數學與化學式。"},
+ {lbl:"插入圖片（網址／Base64）",sym:"![圖片說明](https://example.com/pic.jpg)",desc:"建議直接用編輯列「傳圖」自動壓縮離線插入。"},
+ {lbl:"超連結",sym:"[顯示文字](https://example.com)",desc:"點擊在新分頁開啟外部網頁。"},
+ {lbl:"製作表格",sym:"| 標題A | 標題B | 標題C |\n| :--- | :---: | ---: |\n| 靠左 | 置中 | 靠右 |\n| 內容1 | 內容2 | 內容3 |",desc:":--- 靠左、:---: 置中、---: 靠右對齊。"},
+ {lbl:"項目符號清單",sym:"- 項目一\n- 項目二",desc:"減號或星號加空格。"},
+ {lbl:"編號清單",sym:"1. 第一步\n2. 第二步",desc:"數字加點與空格。"},
+ {lbl:"待辦核取方塊",sym:"- [ ] 未完成\n- [x] 已完成",desc:"方括號內留空或填 x。"},
+ {lbl:"引用區塊",sym:"> 這是一段引用或重點提示文字",desc:"行首加 > 與空格。"},
+ {lbl:"分隔線",sym:"---",desc:"三個以上減號獨立一行。"},
+ {lbl:"行內程式碼",sym:"`const x = 1;`",desc:"前後各一個反引號。"},
+ {lbl:"程式碼區塊",sym:"```\n多行程式碼內容\n```",desc:"前後各三個反引號包住。"}
+];
+$("#bHelp").onclick=()=>{
+ const chips=MD_REF.map((r,i)=>`<div class="md-chip" data-copy="${i}">
+  <div class="lbl">${esc(r.lbl)}</div>
+  <span class="sym">${esc(r.sym)}</span>
+  <div class="desc">${esc(r.desc)}</div>
+ </div>`).join("");
+ modal(`<div class="bar"><b>📖 說明與 Markdown 語法速查</b><button data-close="1">關閉</button></div>
+ <div class="md">
+  <h2>基本操作（v6）</h2>
+  <ul>
+   <li><strong>IndexedDB 大容量離線儲存</strong>：已從 <code>localStorage</code> 升級為 <code>IndexedDB</code>，自動遷移舊資料並大幅提升圖片與長文容量上限。</li>
+   <li><strong>雙向連結</strong>：在文章內輸入 <code>[[文章名稱]]</code> 即可點擊跳轉；若目標文章不存在，點擊後可一鍵建立。</li>
+   <li><strong>標籤與 #標籤 篩選</strong>：可在文章標題下方的標籤欄填入標籤，或在內文輸入 <code>#標籤</code>；左欄上方標籤列可一鍵跨資料夾篩選。</li>
+   <li><strong>文章大綱（TOC）</strong>：文章包含 2 個以上 H1～H4 標題時，預覽模式頂部自動產生可收合目錄，點擊直達該段落。</li>
+   <li><strong>字體大小調整滑桿</strong>：頂部 <code>A</code> 滑桿可即時調整 <code>12px～24px</code> 閱讀與編輯字體大小。</li>
+   <li><strong>編輯器強化</strong>：提供 <strong>H1～H4</strong>、<strong>反白選字套用格式</strong>（粗／斜／刪除／螢光／連結／雙向）、<strong>傳圖</strong>（自動壓縮 Base64）、<strong>全選／複製／貼上</strong>與<strong>↶／↷ 上下一步</strong>。</li>
+   <li><strong>雙欄同步捲動</strong>：在「雙欄」模式下捲動左欄或右欄，另一側會按比例自動同步捲動。</li>
+   <li><strong>匯出與列印</strong>：支援<strong>「匯出.md」</strong>、<strong>「匯出HTML」</strong>（單一純 HTML 獨立網頁，含樣式與內嵌圖片）與<strong>「列印」</strong>PDF。</li>
+   <li><strong>左欄四大分頁與垃圾桶</strong>：切換<strong>目錄／行事曆／待辦／日記</strong>；行事曆支援日期行程、待辦支援勾選完成、日記支援日期建檔與雙欄即時預覽，並皆納入 IndexedDB 與 JSON 備份。</li>
+  </ul>
+  <h2>存檔到本機或雲端硬碟（Google Drive）</h2>
+  <ul>
+   <li><strong>本機／雲端 JSON 備份</strong>：點頂部<strong>「存」</strong>匯出 <code>notes-YYYY-MM-DD.json</code>（含目錄、標籤、垃圾桶、文章、主題與字體設定）；點<strong>「讀」</strong>匯入還原。</li>
+   <li><strong>電腦版 Google 雲端硬碟</strong>：安裝桌面版後，存檔時直接存入同步資料夾，跨裝置時按<strong>「讀」</strong>選取即可。</li>
+   <li><strong>手機版（Android Chrome）</strong>：按<strong>「存」</strong>下載後可上傳備份至 Google 雲端硬碟；按<strong>「讀」</strong>時可從檔案選擇器直接切換至「雲端硬碟」選檔還原。</li>
+  </ul>
+  <h2>Markdown 完整語法（點擊任一卡片直接複製）</h2>
+ </div>
+ <div class="md-ref-grid" id="md-ref-grid">${chips}</div>`);
+ $("#md-ref-grid").onclick=e=>{
+  const c=e.target.closest("[data-copy]");if(!c)return;
+  const r=MD_REF[+c.dataset.copy];
+  copyText(r.sym,r.lbl);
+ };
+};
+
+/* ---- Controls / Undo / Redo / Fullscreen / Theme / JSON ---- */
+$("#fs-range").oninput=e=>{applyFontSize(e.target.value);save()};
+$("#bUndo").onclick=doUndo;
+$("#bRedo").onclick=doRedo;
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&!e.altKey){
+  const k=e.key.toLowerCase();
+  if(k==="z"&&!e.shiftKey&&document.activeElement.tagName!=="TEXTAREA"){e.preventDefault();doUndo()}
+  else if((k==="y"||(k==="z"&&e.shiftKey))&&document.activeElement.tagName!=="TEXTAREA"){e.preventDefault();doRedo()}
+ }
+});
+$("#bFull").onclick=()=>{const d=document,e=d.documentElement;
+ if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}
+ else{const f=e.requestFullscreen||e.webkitRequestFullscreen;if(!f)return toast("此瀏覽器不支援全螢幕");Promise.resolve(f.call(e)).catch(()=>toast("全螢幕被阻擋，請改用下載後的檔案開啟"))}};
+$("#theme").innerHTML=Object.keys(THEMES).map(n=>`<option>${n}</option>`).join("");
+$("#theme").onchange=e=>{snapshot();applyTheme(e.target.value);save()};
+$("#bSave").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:"application/json"}));
+ a.download="notes-"+new Date().toISOString().slice(0,10)+".json";a.click();toast("已存檔 JSON（可備份至本機或雲端硬碟）")};
+$("#bLoad").onclick=()=>$("#file").click();
+$("#file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const j=JSON.parse(r.result);if(!Array.isArray(j.tree))throw 0;snapshot();S=j;if(!Array.isArray(S.trash))S.trash=[];if(!S.fontSize)S.fontSize=16;save();applyTheme(S.theme);applyFontSize(S.fontSize);renderTree();renderDoc();toast("已讀取 JSON")}catch(x){toast("JSON 格式錯誤")}};
+ r.readAsText(f);e.target.value=""};
+
+(async()=>{
+ await load();
+ applyTheme(S.theme);
+ applyFontSize(S.fontSize);
+ renderTree();
+ renderDoc();
+ updateUndoBtns();
+ setLeft(innerWidth>=800);
+})();
+</script></body></html>
