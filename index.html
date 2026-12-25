@@ -2,6 +2,9 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>萬用手冊</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8a4b2a">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f4ef;--pn:#ffffff;--tx:#23262b;--mu:#6b7280;--ac:#2f6f5e;--ln:#d9d6cc;--hl:#e7f0ec;--tb:#2f6f5e;--tt:#fff;--fs:16px}
 *{box-sizing:border-box}
@@ -983,7 +986,8 @@ img{max-width:100%;height:auto;border-radius:8px}mark{background:#ffe58f;color:#
 .diary-item .d-meta{font-size:11px;color:var(--mu)}
 .diary-item .d-prev{font-size:12px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-</style></head><body><div class="wrap"><div class="meta">標籤：${getDocTags(d).map(x=>"#"+esc(x)).join(" ")||"無"}</div>${cRes.html}${nRes?`<div class="notes"><h3>⭐ 重點記事本</h3>${nRes.html}</div>`:""}</div></body></html>`;
+</style></head><body><div class="wrap"><div class="meta">標籤：${getDocTags(d).map(x=>"#"+esc(x)).join(" ")||"無"}</div>${cRes.html}${nRes?`<div class="notes"><h3>⭐ 重點記事本</h3>${nRes.html}</div>`:""}</div><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script>
+</body></html>`;
  const a=document.createElement("a");
  a.href=URL.createObjectURL(new Blob([out],{type:"text/html;charset=utf-8"}));
  a.download=(d.name||"note").replace(/[\\/:*?"<>|]/g,"_")+".html";

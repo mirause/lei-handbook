@@ -1,0 +1,25 @@
+{
+  "name": "萬用手冊",
+  "short_name": "萬用手冊",
+  "description": "萬用手冊 知識筆記系統",
+  "lang": "zh-Hant",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f7efe3",
+  "theme_color": "#8a4b2a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
